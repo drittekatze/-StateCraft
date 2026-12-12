@@ -41,14 +41,15 @@
         .donate-label { font-size: 0.9rem; color: #d4af37; display: flex; align-items: center; gap: 8px;}
         .donate-value { font-size: 1.2rem; color: #fff; font-weight: bold; }
         
-        .debug-box { margin-top: 20px; color: #ff5555; font-size: 0.8rem; word-break: break-all; }
-
-        /* Стиль для кнопки входа */
         .login-btn {
-            display: none; /* Показываем только если нет данных */
-            margin-top: 20px; background: #0088cc; border: none; color: white;
+            display: none; margin-top: 20px; background: #0088cc; border: none; color: white;
             padding: 12px 24px; border-radius: 8px; font-size: 1.1rem; font-weight: bold;
             cursor: pointer; width: 100%; box-shadow: 0 4px 10px rgba(0, 136, 204, 0.4);
+        }
+        .manual-input {
+            display: none; margin-top: 15px; width: 100%; padding: 12px;
+            background: #1b2735; border: 1px solid #d4af37; border-radius: 8px;
+            color: white; text-align: center; font-size: 1rem; outline: none;
         }
     </style>
 </head>
@@ -87,64 +88,72 @@
             <div class="donate-value">0</div>
         </div>
 
-        <!-- Кнопка принудительного запроса данных -->
-        <button class="login-btn" id="loginBtn" onclick="requestUserData()">Войти как пользователь Telegram</button>
+        <button class="login-btn" id="loginBtn" onclick="tryTelegramLogin()">Войти как пользователь Telegram</button>
+        <input type="text" class="manual-input" id="manualName" placeholder="Введите ваше имя..." onchange="saveManualName()">
     </div>
-
-    <div class="debug-box" id="debugInfo"></div>
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
+        
+        // Важные команды для правильной работы внутри Telegram
+        tg.ready(); 
+        tg.expand(); 
 
         window.addEventListener('load', function() {
             const user = tg.initDataUnsafe?.user;
 
+            // 1. Пробуем взять имя из Telegram
             if (user) {
-                // Если данные уже есть
-                displayUser(user);
+                let displayName = user.first_name || "Без имени";
+                if (user.last_name) displayName += ' ' + user.last_name;
+                document.getElementById('userName').innerText = displayName;
+                if (user.photo_url) {
+                    document.getElementById('userAvatar').src = user.photo_url;
+                }
                 document.getElementById('loginBtn').style.display = 'none';
-            } else {
-                // Если данных нет, показываем кнопку входа
-                document.getElementById('userName').innerText = "Требуется вход";
-                document.getElementById('loginBtn').style.display = 'block';
+                document.getElementById('manualName').style.display = 'none';
+            } 
+            // 2. Если данных из Telegram нет, ищем имя в памяти телефона
+            else {
+                let localName = localStorage.getItem('playerName');
+                if (localName) {
+                    document.getElementById('userName').innerText = localName;
+                } else {
+                    // 3. Если и в памяти нет — показываем кнопку входа и поле ввода
+                    document.getElementById('userName').innerText = "Требуется вход";
+                    document.getElementById('loginBtn').style.display = 'block';
+                    document.getElementById('manualName').style.display = 'block';
+                }
             }
 
-            // Переводы
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(savedLang);
         });
 
-        // Функция запроса данных у Telegram
-        function requestUserData() {
+        // Вход через Telegram
+        function tryTelegramLogin() {
             if (tg.requestContact) {
-                // Если метод доступен, запрашиваем контакт (это заставит Telegram передать данные)
-                tg.requestContact(function(success) {
-                    if (success) {
-                        // После успешного запроса перезагружаем страницу, чтобы данные подтянулись
-                        window.location.reload();
-                    } else {
-                        alert("Вы отклонили запрос на передачу данных.");
-                    }
+                tg.requestContact(function(result) {
+                    if (result) window.location.reload();
+                    else alert("Вы отклонили запрос.");
                 });
             } else {
-                alert("Ваша версия Telegram не поддерживает автоматический вход. Попробуйте открыть игру через кнопку 'Open App' в меню бота.");
+                alert("Ваш Telegram не поддерживает автовход. Введите имя вручную в поле ниже.");
             }
         }
 
-        // Функция отображения данных
-        function displayUser(user) {
-            let displayName = user.first_name || "Без имени";
-            if (user.last_name) displayName += ' ' + user.last_name;
-            document.getElementById('userName').innerText = displayName;
-            
-            if (user.photo_url) {
-                document.getElementById('userAvatar').src = user.photo_url;
+        // Ручное сохранение имени
+        function saveManualName() {
+            let newName = document.getElementById('manualName').value.trim();
+            if (newName.length > 0) {
+                localStorage.setItem('playerName', newName);
+                document.getElementById('userName').innerText = newName;
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('manualName').style.display = 'none';
+                alert("Имя сохранено!");
             }
         }
 
-        // Переводы
         const translations = {
             ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:" },
             en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:" },
