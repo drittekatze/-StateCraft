@@ -11,12 +11,10 @@
             color: #e0d8b0; height: 100vh; display: flex; flex-direction: column;
             align-items: center; justify-content: center; overflow: hidden; position: relative;
         }
-        /* Карта на фоне (полупрозрачная) */
         .bg-map {
             position: absolute; top: 0; left: 0; right: 0; bottom: 0;
             background-image: url('map.png'); background-size: cover; background-position: center;
-            opacity: 0.2; z-index: 1;
-            filter: blur(2px); /* Немного размываем фон, чтобы кнопки читались лучше */
+            opacity: 0.2; z-index: 1; filter: blur(2px);
         }
         .menu-container {
             position: relative; z-index: 10; width: 85%; max-width: 350px;
@@ -43,17 +41,63 @@
     <div class="menu-container">
         <div class="title">StateCraft</div>
         
-        <!-- Кнопка пока просто показывает сообщение, так как игры нет -->
-        <button class="menu-btn primary" onclick="showAlert('Войти в сессию')">Войти в сессию</button>
-        
-        <button class="menu-btn" onclick="showAlert('Профиль')">Профиль</button>
-        <button class="menu-btn" onclick="showAlert('Магазин')">Магазин</button>
-        <button class="menu-btn" onclick="window.location.href='settings.html'">Настройки</button>
-        <button class="menu-btn" onclick="showAlert('Википедия')">Википедия</button>
+        <!-- Добавили data-i18n к каждой кнопке -->
+        <button class="menu-btn primary" onclick="showAlert('session')" data-i18n="btn_session">Войти в сессию</button>
+        <button class="menu-btn" onclick="showAlert('profile')" data-i18n="btn_profile">Профиль</button>
+        <button class="menu-btn" onclick="showAlert('shop')" data-i18n="btn_shop">Магазин</button>
+        <button class="menu-btn" onclick="window.location.href='settings.html'" data-i18n="btn_settings">Настройки</button>
+        <button class="menu-btn" onclick="showAlert('wiki')" data-i18n="btn_wiki">Википедия</button>
     </div>
+    
     <script>
+        // Словари переводов
+        const translations = {
+            ru: {
+                btn_session: "Войти в сессию",
+                btn_profile: "Профиль",
+                btn_shop: "Магазин",
+                btn_settings: "Настройки",
+                btn_wiki: "Википедия",
+                alert_text: "Раздел находится в разработке!"
+            },
+            en: {
+                btn_session: "Enter Session",
+                btn_profile: "Profile",
+                btn_shop: "Shop",
+                btn_settings: "Settings",
+                btn_wiki: "Wikipedia",
+                alert_text: "Section is under development!"
+            },
+            uk: {
+                btn_session: "Увійти в сесію",
+                btn_profile: "Профіль",
+                btn_shop: "Магазин",
+                btn_settings: "Налаштування",
+                btn_wiki: "Вікіпедія",
+                alert_text: "Розділ знаходиться в розробці!"
+            }
+        };
+
+        // При загрузке меню сразу применяем нужный язык
+        window.onload = function() {
+            let savedLang = localStorage.getItem('gameLang') || 'ru';
+            applyLanguage(savedLang);
+        };
+
+        function applyLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.innerText = translations[lang][key];
+                }
+            });
+        }
+
+        // Функция для кнопок-заглушек
         function showAlert(section) {
-            alert("Раздел '" + section + "' находится в разработке!");
+            let savedLang = localStorage.getItem('gameLang') || 'ru';
+            let text = translations[savedLang]['alert_text'];
+            alert(text);
         }
     </script>
 </body>
