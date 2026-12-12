@@ -32,7 +32,6 @@
             text-align: center;
         }
 
-        /* Декоративные уголки */
         .profile-card::before, .profile-card::after {
             content: ''; position: absolute; width: 20px; height: 20px;
             border: 2px solid #d4af37; transition: 0.3s;
@@ -40,12 +39,10 @@
         .profile-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
         .profile-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
 
-        /* Контейнер для аватарки и рамки (кастомизация) */
         .avatar-frame-wrapper {
             position: relative; width: 120px; height: 120px; margin: 0 auto 15px auto;
-            /* Здесь в будущем можно менять картинку рамки через JS */
             padding: 5px; border-radius: 50%;
-            background: conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37); /* Золотая рамка по умолчанию */
+            background: conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37);
             box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
         }
         .avatar {
@@ -53,11 +50,9 @@
             border: 4px solid #0d1117; background-color: #1b2735;
         }
 
-        /* Имя и титул */
         .player-name { font-size: 1.8rem; color: #fff; text-shadow: 0 2px 4px #000; margin-bottom: 2px; }
         .player-title { font-size: 1rem; color: #d4af37; font-style: italic; margin-bottom: 10px; letter-spacing: 1px;}
 
-        /* Альянс */
         .alliance-badge {
             display: inline-flex; align-items: center; gap: 8px;
             background: rgba(212, 175, 55, 0.1); border: 1px solid #d4af37;
@@ -69,7 +64,6 @@
             margin: 20px 0; width: 100%;
         }
 
-        /* Блок статистики (3 колонки) */
         .stats-grid {
             display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px;
         }
@@ -81,7 +75,6 @@
         .stat-value { font-size: 1.2rem; color: #ffdf73; font-weight: bold; }
         .stat-label { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 3px; letter-spacing: 0.5px;}
 
-        /* Блок доната */
         .donate-block {
             background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
             border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px;
@@ -94,62 +87,57 @@
 <body>
 
     <div class="header">
-        <button class="back-btn" onclick="window.location.href='menu.html'">← Назад</button>
-        <div class="title">Профиль</div>
+        <button class="back-btn" onclick="window.location.href='menu.html'">← <span data-i18n="back">Назад</span></button>
+        <div class="title" data-i18n="profile_title">Профиль</div>
         <div style="width: 30px;"></div>
     </div>
 
     <div class="profile-card">
         
-        <!-- Аватарка и рамка -->
         <div class="avatar-frame-wrapper" id="avatarFrame">
             <img src="https://via.placeholder.com/120/2a2010/d4af37?text=?" alt="Avatar" class="avatar" id="userAvatar">
         </div>
         
-        <!-- Имя, Титул -->
         <div class="player-name" id="userName">Загрузка...</div>
-        <div class="player-title">Начинающий Лорд</div>
+        <div class="player-title" data-i18n="lord_title">Начинающий Лорд</div>
         
-        <!-- Альянс -->
         <div class="alliance-badge">
-            🛡️ Альянс: <span style="color:#fff; font-weight:bold;">Нет</span>
+            🛡️ <span data-i18n="alliance">Альянс:</span> <span style="color:#fff; font-weight:bold;" data-i18n="no_alliance">Нет</span>
         </div>
 
         <div class="divider"></div>
 
-        <!-- Статистика -->
         <div class="stats-grid">
             <div class="stat-box">
                 <div class="stat-icon">⚔️</div>
                 <div class="stat-value">0</div>
-                <div class="stat-label">Победы</div>
+                <div class="stat-label" data-i18n="victories">Победы</div>
             </div>
             <div class="stat-box">
                 <div class="stat-icon">🛡️</div>
                 <div class="stat-value">0</div>
-                <div class="stat-label">Защита</div>
+                <div class="stat-label" data-i18n="defense">Защита</div>
             </div>
             <div class="stat-box">
                 <div class="stat-icon">🏆</div>
                 <div class="stat-value">1</div>
-                <div class="stat-label">Уровень</div>
+                <div class="stat-label" data-i18n="level">Уровень</div>
             </div>
         </div>
 
         <div class="divider"></div>
 
-        <!-- Донат -->
         <div class="donate-block">
-            <div class="donate-label">💎 Куплено доната:</div>
+            <div class="donate-label">💎 <span data-i18n="donate_bought">Куплено доната:</span></div>
             <div class="donate-value">0</div>
         </div>
 
     </div>
 
     <script>
+        // 1. Подключение к Telegram
         const tg = window.Telegram.WebApp;
         tg.expand();
-
         const user = tg.initDataUnsafe?.user;
 
         if (user) {
@@ -159,6 +147,58 @@
             }
         } else {
             document.getElementById('userName').innerText = "Лорд Александр";
+        }
+
+        // 2. Система переводов (Локализация)
+        const translations = {
+            ru: {
+                back: "Назад",
+                profile_title: "Профиль",
+                lord_title: "Начинающий Лорд",
+                alliance: "Альянс:",
+                no_alliance: "Нет",
+                victories: "Победы",
+                defense: "Защита",
+                level: "Уровень",
+                donate_bought: "Куплено доната:"
+            },
+            en: {
+                back: "Back",
+                profile_title: "Profile",
+                lord_title: "Novice Lord",
+                alliance: "Alliance:",
+                no_alliance: "None",
+                victories: "Victories",
+                defense: "Defense",
+                level: "Level",
+                donate_bought: "Donate bought:"
+            },
+            uk: {
+                back: "Назад",
+                profile_title: "Профіль",
+                lord_title: "Початківець Лорд",
+                alliance: "Альянс:",
+                no_alliance: "Немає",
+                victories: "Перемоги",
+                defense: "Захист",
+                level: "Рівень",
+                donate_bought: "Куплено донату:"
+            }
+        };
+
+        // Применяем язык при загрузке профиля
+        window.onload = function() {
+            let savedLang = localStorage.getItem('gameLang') || 'ru';
+            applyLanguage(savedLang);
+        };
+
+        function applyLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.innerText = translations[lang][key];
+                }
+            });
         }
     </script>
 </body>
