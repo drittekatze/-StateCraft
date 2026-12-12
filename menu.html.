@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StateCraft - Меню</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0d1117;
+            background-image: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            color: #e0d8b0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Легкий фоновый рисунок карты (полупрозрачный) */
+        .bg-map {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('map.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15; /* Делаем карту блеклой на фоне */
+            z-index: 1;
+        }
+
+        /* Контейнер меню */
+        .menu-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Расстояние между кнопками */
+        }
+
+        /* Заголовок */
+        .title {
+            text-align: center;
+            font-size: 3rem;
+            color: #d4af37;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6), 2px 2px 4px #000;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        /* Кнопки меню */
+        .menu-btn {
+            background: linear-gradient(to bottom, #2a2010, #0d0904);
+            border: 2px solid #d4af37;
+            color: #e0d8b0;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.6), inset 0 0 10px rgba(212, 175, 55, 0.1);
+            text-align: center;
+        }
+
+        .menu-btn:hover, .menu-btn:active {
+            background: linear-gradient(to bottom, #4a3a1c, #1a1205);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            transform: scale(0.98);
+        }
+
+        /* Выделенная кнопка (Войти в сессию) */
+        .menu-btn.primary {
+            border-color: #ffdf73;
+            color: #ffdf73;
+            font-size: 1.4rem;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(255, 223, 115, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Затемненный фон с картой -->
+    <div class="bg-map"></div>
+
+    <!-- Само меню -->
+    <div class="menu-container">
+        <div class="title">StateCraft</div>
+        
+        <!-- Кнопка старта игры -->
+        <!-- Замените main.html на название вашего игрового файла (например, game.html) -->
+        <button class="menu-btn primary" onclick="window.location.href='main.html'">Войти в сессию</button>
+        
+        <!-- Остальные кнопки -->
+        <button class="menu-btn" onclick="showAlert('Профиль')">Профиль</button>
+        <button class="menu-btn" onclick="showAlert('Магазин')">Магазин</button>
+        <button class="menu-btn" onclick="showAlert('Настройки')">Настройки</button>
+        <button class="menu-btn" onclick="showAlert('Википедия')">Википедия</button>
+    </div>
+
+    <script>
+        // Простая функция-заглушка для кнопок, которые мы сделаем позже
+        function showAlert(section) {
+            alert("Раздел '" + section + "' находится в разработке!");
+        }
+    </script>
+</body>
+</html>
