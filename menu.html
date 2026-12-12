@@ -41,30 +41,20 @@
     <div class="menu-container">
         <div class="title">StateCraft</div>
         
-        <button class="menu-btn primary" onclick="showAlert('session')" data-i18n="btn_session">Войти в сессию</button>
+        <!-- ГЛАВНАЯ КНОПКА ТЕПЕРЬ ВЕДЕТ НА КАРТУ -->
+        <button class="menu-btn primary" onclick="window.location.href='main.html'" data-i18n="btn_session">Играть</button>
+        
         <button class="menu-btn" onclick="window.location.href='profile.html'" data-i18n="btn_profile">Профиль</button>
-        
-        <!-- ВОТ ЗДЕСЬ МЫ ИСПРАВИЛИ КНОПКУ МАГАЗИНА -->
         <button class="menu-btn" onclick="window.location.href='shop.html'" data-i18n="btn_shop">Магазин</button>
-        
         <button class="menu-btn" onclick="window.location.href='settings.html'" data-i18n="btn_settings">Настройки</button>
-        <button class="menu-btn" onclick="showAlert('wiki')" data-i18n="btn_wiki">Википедия</button>
+        <button class="menu-btn" onclick="window.location.href='wiki.html'" data-i18n="btn_wiki">Википедия</button>
     </div>
     
     <script>
         const translations = {
-            ru: {
-                btn_session: "Войти в сессию", btn_profile: "Профиль", btn_shop: "Магазин",
-                btn_settings: "Настройки", btn_wiki: "Википедия", alert_text: "Раздел находится в разработке!"
-            },
-            en: {
-                btn_session: "Enter Session", btn_profile: "Profile", btn_shop: "Shop",
-                btn_settings: "Settings", btn_wiki: "Wikipedia", alert_text: "Section is under development!"
-            },
-            uk: {
-                btn_session: "Увійти в сесію", btn_profile: "Профіль", btn_shop: "Магазин",
-                btn_settings: "Налаштування", btn_wiki: "Вікіпедія", alert_text: "Розділ знаходиться в розробці!"
-            }
+            ru: { btn_session: "Играть", btn_profile: "Профиль", btn_shop: "Магазин", btn_settings: "Настройки", btn_wiki: "Википедия" },
+            en: { btn_session: "Play", btn_profile: "Profile", btn_shop: "Shop", btn_settings: "Settings", btn_wiki: "Wikipedia" },
+            uk: { btn_session: "Грати", btn_profile: "Профіль", btn_shop: "Магазин", btn_settings: "Налаштування", btn_wiki: "Вікіпедія" }
         };
 
         window.onload = function() {
@@ -79,12 +69,6 @@
                     element.innerText = translations[lang][key];
                 }
             });
-        }
-
-        function showAlert(section) {
-            let savedLang = localStorage.getItem('gameLang') || 'ru';
-            let text = translations[savedLang]['alert_text'];
-            alert(text);
         }
     </script>
 </body>
