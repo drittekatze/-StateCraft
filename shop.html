@@ -28,7 +28,6 @@
         }
         .balance-value { color: #ffdf73; font-weight: bold; display: flex; align-items: center; gap: 5px;}
         
-        /* Стили для Telegram Stars */
         .star-icon { color: #ffdf73; font-size: 1.2rem;}
 
         /* Сетка товаров */
@@ -76,7 +75,7 @@
         <div style="width: 30px;"></div>
     </div>
 
-    <!-- Баланс игрока (пока тестовый) -->
+    <!-- Баланс игрока -->
     <div class="balance-bar">
         <span data-i18n="your_balance">Ваш баланс:</span>
         <span class="balance-value"><span class="star-icon">⭐</span> <span id="starBalance">500</span></span>
@@ -90,8 +89,7 @@
             <div class="item-icon">💰</div>
             <div class="item-title" data-i18n="item1_title">Сундук золота</div>
             <div class="item-desc" data-i18n="item1_desc">1000 монет для казны.</div>
-            <!-- В onclick передаем название и цену в звездах -->
-            <button class="buy-btn" onclick="buyWithStars('Сундук золота', 50)">
+            <button class="buy-btn" onclick="buyItem('Сундук золота', 50)">
                 ⭐ 50
             </button>
         </div>
@@ -100,7 +98,7 @@
             <div class="item-icon">🖼️</div>
             <div class="item-title" data-i18n="item2_title">Золотая рамка</div>
             <div class="item-desc" data-i18n="item2_desc">Рамка для профиля.</div>
-            <button class="buy-btn" onclick="buyWithStars('Золотая рамка', 150)">
+            <button class="buy-btn" onclick="buyItem('Золотая рамка', 150)">
                 ⭐ 150
             </button>
         </div>
@@ -109,7 +107,7 @@
             <div class="item-icon">⚡</div>
             <div class="item-title" data-i18n="item3_title">Ускорение</div>
             <div class="item-desc" data-i18n="item3_desc">Ускоряет стройку на 1 час.</div>
-            <button class="buy-btn" onclick="buyWithStars('Ускорение', 20)">
+            <button class="buy-btn" onclick="buyItem('Ускорение', 20)">
                 ⭐ 20
             </button>
         </div>
@@ -118,7 +116,7 @@
             <div class="item-icon">🛡️</div>
             <div class="item-title" data-i18n="item4_title">Щит защиты</div>
             <div class="item-desc" data-i18n="item4_desc">Защищает замок на 24 часа.</div>
-            <button class="buy-btn" onclick="buyWithStars('Щит защиты', 100)">
+            <button class="buy-btn" onclick="buyItem('Щит защиты', 100)">
                 ⭐ 100
             </button>
         </div>
@@ -132,7 +130,6 @@
             tg.expand();
         }
 
-        // Переводы
         const translations = {
             ru: {
                 back: "Назад", shop_title: "Магазин", your_balance: "Ваш баланс:",
@@ -140,9 +137,7 @@
                 item2_title: "Золотая рамка", item2_desc: "Рамка для профиля.",
                 item3_title: "Ускорение", item3_desc: "Ускоряет стройку на 1 час.",
                 item4_title: "Щит защиты", item4_desc: "Защищает замок на 24 часа.",
-                alert_wait: "Создание счета... Пожалуйста, подождите.",
-                alert_error: "Ошибка: Для реальных платежей нужен сервер. Сейчас это тестовый режим.",
-                alert_success: "Успешно куплено! (Тестовый режим)"
+                alert_msg: "Платежная система находится в разработке. Товар не куплен."
             },
             en: {
                 back: "Back", shop_title: "Shop", your_balance: "Your balance:",
@@ -150,27 +145,21 @@
                 item2_title: "Gold Frame", item2_desc: "Frame for profile.",
                 item3_title: "Speed Up", item3_desc: "Speeds up construction by 1 hour.",
                 item4_title: "Defense Shield", item4_desc: "Protects castle for 24 hours.",
-                alert_wait: "Creating invoice... Please wait.",
-                alert_error: "Error: Server needed for real payments. This is test mode.",
-                alert_success: "Successfully purchased! (Test mode)"
+                alert_msg: "Payment system is under development. Item not purchased."
             },
             uk: {
                 back: "Назад", shop_title: "Магазин", your_balance: "Ваш баланс:",
                 badge_hit: "Хіт", item1_title: "Скриня золота", item1_desc: "1000 монет для скарбниці.",
-                item2_title: "Золота рамка", item2_desc: "Рамка для профілю.",
+                item2_title: "Золотая рамка", item2_desc: "Рамка для профілю.",
                 item3_title: "Прискорення", item3_desc: "Прискорює будівництво на 1 годину.",
                 item4_title: "Щит захисту", item4_desc: "Захищає замок на 24 години.",
-                alert_wait: "Створення рахунку... Будь ласка, зачекайте.",
-                alert_error: "Помилка: Для реальних платежів потрібен сервер. Зараз тестовий режим.",
-                alert_success: "Успішно куплено! (Тестовий режим)"
+                alert_msg: "Платіжна система знаходиться в розробці. Товар не куплено."
             }
         };
 
         window.onload = function() {
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(savedLang);
-            
-            // Показываем тестовый баланс (500 звезд)
             document.getElementById('starBalance').innerText = "500"; 
         };
 
@@ -183,34 +172,18 @@
             });
         }
 
-        // ФУНКЦИЯ ПОКУПКИ ЗА ЗВЕЗДЫ
-        function buyWithStars(itemName, priceInStars) {
+        // Функция покупки с красивым уведомлением
+        function buyItem(itemName, priceInStars) {
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             
-            // Выводим сообщение, что идет создание счета
-            tg.showAlert(translations[savedLang]['alert_wait']);
-
-            // В будущем здесь будет запрос к вашему серверу (fetch) для получения ссылки на оплату.
-            // А пока мы просто имитируем задержку и показываем, что сервера нет.
-            setTimeout(() => {
-                // Вот как будет выглядеть открытие окна оплаты, когда сервер будет готов:
-                /*
-                tg.openInvoice(invoiceLink, function(status) {
-                    if (status === 'paid') {
-                        tg.showAlert(translations[savedLang]['alert_success']);
-                        // Здесь мы обновляем баланс или выдаем товар
-                    } else if (status === 'cancelled') {
-                        // Пользователь отменил оплату
-                    } else {
-                        tg.showAlert("Ошибка оплаты");
-                    }
-                });
-                */
-
-                // А пока — выводим ошибку, что нет сервера
-                tg.showAlert(translations[savedLang]['alert_error'] + "\n\nТовар: " + itemName + "\nЦена: " + priceInStars + " ⭐");
-            }, 1000);
+            // Используем встроенный метод Telegram для красивого всплывающего окна
+            if (tg.showAlert) {
+                tg.showAlert(translations[savedLang]['alert_msg'] + "\n\nТовар: " + itemName + "\nЦена: " + priceInStars + " ⭐");
+            } else {
+                // Если открыто не в Telegram, используем обычный alert
+                alert(translations[savedLang]['alert_msg'] + "\n\nТовар: " + itemName + "\nЦена: " + priceInStars + " ⭐");
+            }
         }
     </script>
 </body>
-          </html>
+</html>
