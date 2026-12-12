@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <title>StateCraft - Игра</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Georgia', serif; user-select: none; }
+        body {
+            background-color: #0d1117;
+            background-image: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            color: #e0d8b0; height: 100vh; display: flex; flex-direction: column;
+            overflow: hidden; position: relative;
+        }
+
+        /* Верхняя панель ресурсов */
+        .top-bar {
+            background-color: rgba(0, 0, 0, 0.85);
+            padding: 10px; display: flex; justify-content: space-around;
+            border-bottom: 1px solid #d4af37; font-size: 0.9rem; z-index: 10;
+            transition: transform 0.4s ease;
+        }
+        .resource { display: flex; align-items: center; gap: 5px; color: #d4af37; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+
+        /* Контейнер для карт */
+        .map-wrapper {
+            flex-grow: 1; position: relative; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; perspective: 1000px;
+        }
+        
+        /* Общие стили для карт */
+        .map-view {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+        }
+
+        .map-img {
+            max-width: 100%; max-height: 100%; object-fit: contain;
+            transition: transform 0.5s ease;
+        }
+
+        /* --- ГЛОБАЛЬНАЯ КАРТА --- */
+        #globalMap { transform: scale(1); opacity: 1; z-index: 2; }
+        
+        /* Невидимые зоны на глобальной карте */
+        .region-btn {
+            position: absolute; border-radius: 15px; cursor: pointer;
+            background: rgba(212, 175, 55, 0);
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .region-btn:hover { background: rgba(212, 175, 55, 0.15); border-color: rgba(212, 175, 55, 0.5); }
+
+        /* Координаты для глобальных регионов (примерные) */
+        .r-center { top: 35%; left: 40%; width: 20%; height: 25%; }
+        .r-west { top: 45%; left: 15%; width: 22%; height: 30%; }
+        .r-east { top: 45%; left: 62%; width: 20%; height: 25%; }
+        .r-north { top: 15%; left: 40%; width: 25%; height: 20%; }
+        .r-south { top: 65%; left: 40%; width: 25%; height: 25%; }
+
+        /* --- ЛОКАЛЬНАЯ КАРТА (Внутри региона) --- */
+        #localMap {
+            transform: scale(0.8); opacity: 0; pointer-events: none; z-index: 1;
+            background: radial-gradient(circle, #1b2735 0%, #050810 100%);
+            flex-direction: column;
+        }
+
+        /* Сетка для 10 внутренних регионов */
+        .local-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;
+            width: 90%; max-width: 400px; z-index: 5;
+        }
+
+        .local-cell {
+            background: rgba(30, 35, 45, 0.8); border: 1px solid #555; border-radius: 8px;
+            padding: 15px 10px; text-align: center; cursor: pointer;
+            transition: 0.2s;
+        }
+        .local-cell:hover { border-color: #d4af37; background: rgba(212, 175, 55, 0.1); }
+        .local-cell.active { border-color: #d4af37; background: rgba(212, 175, 55, 0.2); }
+        
+        .cell-icon { font-size: 1.5rem; margin-bottom: 5px; }
+        .cell-title { font-size: 0.8rem; color: #d4af37; font-weight: bold; }
+
+        /* Кнопки навигации */
+        .back-btn {
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;
+            z-index: 30; display: none; /* Скрыта на глобальной карте */
+        }
+
+        /* Нижняя панель действий */
+        .bottom-bar {
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 15px; display: flex; justify-content: space-around;
+            border-top: 1px solid #d4af37; z-index: 10; transition: opacity 0.3s;
+        }
+        .action-btn {
+            background: linear-gradient(to bottom, #3a2e1a, #1a150c);
+            border: 2px solid #d4af37; color: #d4af37;
+            padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold;
+            cursor: pointer; transition: all 0.1s;
+        }
+        .action-btn:active { transform: translateY(2px); }
+
+        /* Анимационные классы */
+        .zoom-in { transform: scale(2.5) !important; opacity: 0 !important; }
+        .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
+        .hide-global { opacity: 0 !important; pointer-events: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar" id="topBar">
+        <div class="resource">💰 <span id="gold">100</span></div>
+        <div class="resource">🌲 <span id="wood">50</span></div>
+        <div class="resource">🪨 <span id="stone">20</span></div>
+        <div class="resource">👥 <span id="people">10</span></div>
+    </div>
+
+    <div class="map-wrapper">
+        
+        <!-- ГЛОБАЛЬНАЯ КАРТА -->
+        <div class="map-view" id="globalMap">
+            <img src="map.png" alt="World Map" class="map-img" id="globalImg">
+            
+            <!-- Зоны глобальных регионов -->
+            <!-- В onclick передаем ID региона, его название и цвета для анимации -->
+            <div class="region-btn r-center" onclick="enterRegion('center', 'Центральный Замок')"></div>
+            <div class="region-btn r-west" onclick="enterRegion('west', 'Западные Земли')"></div>
+            <div class="region-btn r-east" onclick="enterRegion('east', 'Восточные Земли')"></div>
+            <div class="region-btn r-north" onclick="enterRegion('north', 'Северные Горы')"></div>
+            <div class="region-btn r-south" onclick="enterRegion('south', 'Южные Леса')"></div>
+        </div>
+
+        <!-- ЛОКАЛЬНАЯ КАРТА (внутри региона) -->
+        <div class="map-view" id="localMap">
+            <button class="back-btn" id="backBtn" onclick="exitRegion()">← Назад к карте</button>
+            
+            <h2 id="localTitle" style="color: #d4af37; margin-bottom: 20px; text-shadow: 0 0 10px #000; z-index: 5;">Название региона</h2>
+            
+            <!-- Сетка из 10 секторов -->
+            <div class="local-grid" id="localGrid">
+                <!-- Сектора будут генерироваться через JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+        <button class="action-btn" onclick="gatherResources()">Собирать</button>
+        <button class="action-btn" onclick="upgrade()">Улучшить</button>
+    </div>
+
+    <script>
+        // Логика ресурсов
+        let resources = { gold: 100, wood: 50, stone: 20, people: 10 };
+        function updateUI() {
+            document.getElementById('gold').innerText = resources.gold;
+            document.getElementById('wood').innerText = resources.wood;
+            document.getElementById('stone').innerText = resources.stone;
+            document.getElementById('people').innerText = resources.people;
+        }
+        function gatherResources() { resources.gold += 10; resources.wood += 5; updateUI(); }
+        function upgrade() {
+            if (resources.gold >= 50) { resources.gold -= 50; resources.people += 1; alert("+1 житель."); } 
+            else { alert("Недостаточно золота!"); }
+            updateUI();
+        }
+
+        // Названия 10 секторов (для красоты)
+        const sectorNames = ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"];
+
+        // ЛОГИКА ПЕРЕХОДА В РЕГИОН
+        function enterRegion(regionId, regionName) {
+            const globalMap = document.getElementById('globalMap');
+            const localMap = document.getElementById('localMap');
+            const localTitle = document.getElementById('localTitle');
+            const backBtn = document.getElementById('backBtn');
+
+            // 1. Анимация зума глобальной карты (сильно приближаем)
+            globalMap.classList.add('zoom-in');
+            
+            // 2. Ждем немного (300мс), пока идет анимация, и переключаем экран
+            setTimeout(() => {
+                // Меняем заголовок
+                localTitle.innerText = regionName;
+                
+                // Генерируем 10 секторов
+                generateLocalGrid(regionId);
+
+                // Скрываем глобальную карту и показываем локальную
+                globalMap.classList.add('hide-global');
+                globalMap.classList.remove('zoom-in'); // Сбрасываем зум для следующего раза
+
+                localMap.classList.add('show-local');
+                backBtn.style.display = 'block'; // Показываем кнопку "Назад"
+            }, 400); // 400мс — время анимации
+        }
+
+        // ЛОГИКА ВЫХОДА ИЗ РЕГИОНА
+        function exitRegion() {
+            const globalMap = document.getElementById('globalMap');
+            const localMap = document.getElementById('localMap');
+            const backBtn = document.getElementById('backBtn');
+
+            // Скрываем локальную карту, показываем глобальную
+            localMap.classList.remove('show-local');
+            backBtn.style.display = 'none';
+            
+            // Анимация выезда (уменьшение)
+            globalMap.classList.remove('hide-global');
+        }
+
+        // ГЕНЕРАЦИЯ СЕТКИ ИЗ 10 СЕКТОРОВ
+        function generateLocalGrid(regionId) {
+            const grid = document.getElementById('localGrid');
+            grid.innerHTML = ''; // Очищаем старую сетку
+
+            // Рандомно выбираем 10 названий для этого региона
+            let shuffledNames = [...sectorNames].sort(() => 0.5 - Math.random()).slice(0, 10);
+            
+            // Иконки для секторов
+            const icons = ["🌲", "⛰️", "🏞️", "🏕️", "🏰", "⚒️", "🌉", "🏖️", "⛺", "💎"];
+
+            shuffledNames.forEach((name, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'local-cell';
+                
+                // При клике на локальный сектор
+                cell.onclick = function() {
+                    // Убираем активный класс у всех
+                    document.querySelectorAll('.local-cell').forEach(c => c.classList.remove('active'));
+                    // Добавляем активный класс этому
+                    this.classList.add('active');
+                    
+                    // Показываем информацию (можно заменить на что угодно)
+                    alert(`Вы выбрали сектор: ${name}.\nЗдесь можно будет построить здание или отправить войска.`);
+                };
+
+                cell.innerHTML = `
+                    <div class="cell-icon">${icons[index % icons.length]}</div>
+                    <div class="cell-title">${name}</div>
+                `;
+                grid.appendChild(cell);
+            });
+        }
+
+    </script>
+</body>
+</html>
