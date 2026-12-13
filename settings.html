@@ -9,27 +9,32 @@
         body {
             background-color: #0d1117;
             background-image: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
-            color: #e0d8b0; height: 100vh; display: flex; flex-direction: column;
-            align-items: center; overflow: hidden; padding: 20px;
+            color: #e0d8b0; min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; padding: 20px; overflow-y: auto;
         }
+        
+        /* Заголовок */
         .header {
-            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            width: 100%; max-width: 400px; display: flex; align-items: center; justify-content: space-between;
             margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #d4af37;
         }
-        .back-btn {
-            background: none; border: none; color: #d4af37; font-size: 1.5rem; cursor: pointer; padding: 5px;
-        }
-        .title { font-size: 1.5rem; color: #d4af37; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+        .back-btn { background: none; border: none; color: #d4af37; font-size: 1.5rem; cursor: pointer; padding: 5px;}
+        .title { font-size: 1.5rem; color: #d4af37; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); letter-spacing: 2px;}
+
+        /* Контейнер настроек */
         .settings-container {
             width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 15px;
         }
+
+        /* Блоки настроек */
         .setting-item {
             background: rgba(0, 0, 0, 0.4); border: 1px solid #3a2e1a; padding: 15px; border-radius: 8px;
             display: flex; justify-content: space-between; align-items: center;
         }
         .setting-label { font-size: 1.1rem; color: #e0d8b0; }
         .setting-value { font-size: 1.1rem; color: #d4af37; font-weight: bold; }
-        
+
+        /* Ссылки (для правил и поддержки) */
         .link-btn {
             background: transparent; border: 1px solid #d4af37; color: #d4af37;
             padding: 15px; border-radius: 8px; font-size: 1rem; font-weight: bold;
@@ -37,10 +42,8 @@
         }
         .link-btn:active { background: rgba(212, 175, 55, 0.1); transform: scale(0.98); }
 
-        /* Стили для переключателя языков */
-        .lang-switcher {
-            display: flex; gap: 10px; margin-top: 5px;
-        }
+        /* Переключатель языков */
+        .lang-switcher { display: flex; gap: 10px; margin-top: 5px; }
         .lang-btn {
             flex: 1; background: #2a2010; border: 1px solid #555; color: #888;
             padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.2s;
@@ -50,6 +53,16 @@
             background: #d4af37; color: #000; border-color: #d4af37;
             box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
         }
+
+        /* Кнопка Сброса */
+        .danger-btn {
+            background: linear-gradient(to bottom, #4a1010, #200505);
+            border: 2px solid #b33a3a; color: #ff9e9e; padding: 15px;
+            border-radius: 8px; font-size: 1rem; font-weight: bold; text-transform: uppercase;
+            cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+        }
+        .danger-btn:active { background: linear-gradient(to bottom, #6a1515, #300808); transform: scale(0.98); }
     </style>
 </head>
 <body>
@@ -64,7 +77,7 @@
         
         <div class="setting-item">
             <div class="setting-label" data-i18n="player_id">Ваш ID в игре</div>
-            <div class="setting-value" id="playerIdDisplay">#123456</div>
+            <div class="setting-value" id="playerIdDisplay">Загрузка...</div>
         </div>
 
         <div class="setting-item">
@@ -90,43 +103,31 @@
         <button class="link-btn" data-i18n="rules" onclick="alert('Правила в разработке!')">Правила игры</button>
         <button class="link-btn" data-i18n="support" onclick="alert('Служба поддержки: @your_support_username')">Служба поддержки</button>
 
+        <!-- ТЕСТОВАЯ КНОПКА СБРОСА ПРОФИЛЯ -->
+        <button class="danger-btn" onclick="resetProfileData()" data-i18n="reset_data">Сбросить данные профиля (Тест)</button>
+
     </div>
 
     <script>
         // Словари переводов
         const translations = {
             ru: {
-                back: "Назад",
-                settings_title: "Настройки",
-                player_id: "Ваш ID в игре",
-                server_status: "Статус сервера",
-                online: "🟢 Онлайн",
-                version: "Версия игры",
-                language: "Язык / Language / Мова",
-                rules: "Правила игры",
-                support: "Служба поддержки"
+                back: "Назад", settings_title: "Настройки", player_id: "Ваш ID в игре",
+                server_status: "Статус сервера", online: "🟢 Онлайн", version: "Версия игры",
+                language: "Язык / Language / Мова", rules: "Правила игры", support: "Служба поддержки",
+                reset_data: "Сбросить данные профиля (Тест)"
             },
             en: {
-                back: "Back",
-                settings_title: "Settings",
-                player_id: "Your Game ID",
-                server_status: "Server Status",
-                online: "🟢 Online",
-                version: "Game Version",
-                language: "Language",
-                rules: "Game Rules",
-                support: "Support"
+                back: "Back", settings_title: "Settings", player_id: "Your Game ID",
+                server_status: "Server Status", online: "🟢 Online", version: "Game Version",
+                language: "Language", rules: "Game Rules", support: "Support",
+                reset_data: "Reset Profile Data (Test)"
             },
             uk: {
-                back: "Назад",
-                settings_title: "Налаштування",
-                player_id: "Ваш ID у грі",
-                server_status: "Статус сервера",
-                online: "🟢 Онлайн",
-                version: "Версія гри",
-                language: "Мова",
-                rules: "Правила гри",
-                support: "Служба підтримки"
+                back: "Назад", settings_title: "Налаштування", player_id: "Ваш ID у грі",
+                server_status: "Статус сервера", online: "🟢 Онлайн", version: "Версія гри",
+                language: "Мова", rules: "Правила гри", support: "Служба підтримки",
+                reset_data: "Скинути дані профілю (Тест)"
             }
         };
 
@@ -135,20 +136,18 @@
             let randomId = Math.floor(100000 + Math.random() * 900000);
             document.getElementById('playerIdDisplay').innerText = "#" + randomId;
 
-            // Берем язык из памяти телефона или ставим русский по умолчанию
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(savedLang);
         };
 
         // Функция смены языка
         function changeLang(lang) {
-            localStorage.setItem('gameLang', lang); // Запоминаем выбор
-            applyLanguage(lang); // Применяем перевод
+            localStorage.setItem('gameLang', lang);
+            applyLanguage(lang);
         }
 
         // Функция, которая меняет текст на странице
         function applyLanguage(lang) {
-            // 1. Меняем текст у всех элементов с атрибутом data-i18n
             document.querySelectorAll('[data-i18n]').forEach(element => {
                 const key = element.getAttribute('data-i18n');
                 if (translations[lang] && translations[lang][key]) {
@@ -156,11 +155,27 @@
                 }
             });
 
-            // 2. Подсвечиваем активную кнопку языка
+            // Подсвечиваем активную кнопку языка
             document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
             const activeBtn = document.getElementById('btn-' + lang);
             if (activeBtn) activeBtn.classList.add('active');
         }
+
+        // ФУНКЦИЯ СБРОСА ПРОФИЛЯ
+        function resetProfileData() {
+            let confirmReset = confirm("Вы уверены, что хотите сбросить все локальные данные (ник, настройки)? Это поможет протестировать авторизацию заново.");
+            
+            if (confirmReset) {
+                // Очищаем всё хранилище
+                localStorage.clear();
+                
+                // Показываем сообщение об успехе
+                alert("Данные профиля сброшены! Страница будет перезагружена.");
+                
+                // Перезагружаем страницу, чтобы применились изменения
+                window.location.reload();
+            }
+        }
     </script>
 </body>
-                                                                                </html>
+</html>
