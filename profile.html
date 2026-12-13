@@ -139,41 +139,40 @@
             document.getElementById('ava-placeholder').innerText = playerName.charAt(0).toUpperCase();
         }
 
-        // --- ЛОГІКА ЗБЕРЕЖЕННЯ НА СЕРВЕР ---
+        // --- ЛОГІКА ЗБЕРЕЖЕННЯ НА СЕРВЕР (ТЕСТ ЧЕРЕЗ FETCH) ---
         window.addEventListener('load', function() {
-            // Показуємо кнопку, якщо є Serverless
-            if (window.Telegram?.WebApp?.Serverless?.call) {
+            // Показуємо кнопку, якщо є Serverless (хоча для fetch це не обов'язково, але залишимо для логіки)
+            if (window.Telegram?.WebApp) {
                 document.getElementById('saveServerBtn').style.display = 'block';
             }
         });
 
         function saveProfileToServer() {
-            // 1. Перевіряємо наявність initData (авторизації)
+            // 1. Перевіряємо наявність initData
             if (!tg.initData || tg.initData.length === 0) {
-                tg.showAlert('Помилка: Telegram не передав дані для авторизації. Будь ласка, закрийте гру та відкрийте її знову через кнопку "Open" у боті.');
+                alert("Помилка: Telegram не передав дані (initData порожня). Відкрийте гру через кнопку 'Open' у боті.");
                 return;
             }
 
-            // 2. Перевіряємо, чи є Serverless
-            if (!window.Telegram?.WebApp?.Serverless) {
-                tg.showAlert('Помилка: Serverless не підключений.');
-                return;
-            }
+            alert("Починаю тестовий запит до сервера...");
 
-            tg.showAlert('Відправка даних на сервер...');
-
-            // 3. Відправляємо запит
-            try {
-                window.Telegram.WebApp.Serverless.call('saveScore', { score: 1 }, (error, result) => {
-                    if (error) {
-                        tg.showAlert('Помилка від сервера: ' + (error.message || JSON.stringify(error)));
-                    } else {
-                        tg.showAlert('Успіх! Сервер відповів: ' + (result.message || 'Дані збережено!'));
-                    }
-                });
-            } catch (e) {
-                tg.showAlert('Критична помилка: ' + e.message);
-            }
+            // 2. Робимо прямий запит (це спрацює, якщо ендпоінт налаштований)
+            // Примітка: URL може відрізнятися залежно від вашого налаштування Serverless
+            fetch('https://api.telegram.org/bot' + tg.initData + '/call/saveScore', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ score: 1 })
+            })
+            .then(response => {
+                alert("Сервер відповів статусом: " + response.status);
+                return response.text(); 
+            })
+            .then(text => {
+                alert("Відповідь сервера: " + text);
+            })
+            .catch(error => {
+                alert("Помилка запиту: " + error.message);
+            });
         }
 
         // --- ПЕРЕКЛАДИ ---
