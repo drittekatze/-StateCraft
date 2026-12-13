@@ -37,15 +37,16 @@
         /* Обертка для карты */
         .map-container-inner {
             position: relative;
-            width: 100%; height: 100%;
+            width: 100%; 
+            /* Убираем жесткую высоту, чтобы карта не сплющивалась */
             display: flex; align-items: center; justify-content: center;
         }
 
         /* Стили для SVG */
         .map-svg {
-            width: 100%; height: 100%;
-            /* Это свойство отключает сохранение пропорций, растягивая SVG ровно по контейнеру */
-            preserveAspectRatio: none; 
+            width: 100%; 
+            height: auto; /* Высота подстраивается автоматически */
+            display: block;
         }
 
         /* Регионы (полигоны) */
@@ -128,10 +129,11 @@
             <div class="map-container-inner">
                 
                 <!-- SVG КАРТА -->
-                <svg viewBox="0 0 1200 800" class="map-svg" preserveAspectRatio="none">
+                <!-- preserveAspectRatio="xMidYMid meet" сохраняет пропорции -->
+                <svg viewBox="0 0 1200 800" class="map-svg" preserveAspectRatio="xMidYMid meet">
                     
-                    <!-- Фоновая картинка, растянутая на 100% -->
-                    <image href="image_5621aded.jpg" x="0" y="0" width="1200" height="800" preserveAspectRatio="none" />
+                    <!-- Фоновая картинка -->
+                    <image href="image_5621aded.jpg" x="0" y="0" width="1200" height="800" />
                     
                     <!-- РЕГИОНЫ -->
                     <!-- Запад -->
