@@ -50,9 +50,17 @@
         .stat-value { font-size: 1.2rem; color: #ffdf73; font-weight: bold; }
         .stat-label { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 3px; letter-spacing: 0.5px;}
         
-        .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;}
         .donate-label { font-size: 0.9rem; color: #d4af37; display: flex; align-items: center; gap: 8px;}
         .donate-value { font-size: 1.2rem; color: #fff; font-weight: bold; }
+
+        .save-server-btn {
+            display: none;
+            width: 100%; padding: 12px; background: #2a2010; border: 1px solid #d4af37; color: #ffdf73;
+            border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .save-server-btn:active { background: #4a3a1c; transform: scale(0.98); }
     </style>
 </head>
 <body>
@@ -65,9 +73,7 @@
 
     <div class="profile-card">
         <div class="avatar-frame-wrapper" id="avatarFrame">
-            <!-- Картинка з Telegram (якщо є) -->
             <img id="ava" class="avatar" style="display: none;">
-            <!-- Заглушка (перша літера) -->
             <div id="ava-placeholder" class="avatar-placeholder">?</div>
         </div>
         
@@ -92,42 +98,82 @@
             <div class="donate-label">💎 <span data-i18n="donate_bought">Куплено доната:</span></div>
             <div class="donate-value">0</div>
         </div>
+
+        <button id="saveServerBtn" class="save-server-btn" onclick="saveProfileToServer()">
+            📤 <span data-i18n="save_to_server">Тест Сервера</span>
+        </button>
     </div>
 
     <script>
-        // Ініціалізація Telegram
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
 
-        // Отримання даних користувача (безпечний спосіб, без кнопок)
         const user = tg.initDataUnsafe?.user;
 
-        if (user) {
-            // Якщо дані є — показуємо ім'я
-            document.getElementById('name').textContent = user.first_name + (user.last_name ? ' ' + user.last_name : '');
-            
-            // Якщо є фото — показуємо його
-            if (user.photo_url) {
-                const avaImg = document.getElementById('ava');
-                avaImg.src = user.photo_url;
-                avaImg.style.display = 'block';
-                document.getElementById('ava-placeholder').style.display = 'none';
-            } else {
-                // Якщо фото немає — показуємо першу літеру
-                document.getElementById('ava-placeholder').textContent = user.first_name.charAt(0).toUpperCase();
-            }
+        // ЛОГІКА ВІДОБРАЖЕННЯ ІМЕНІ
+        let playerName = "";
+        let playerAvatar = "";
+
+        if (user && user.first_name) {
+            playerName = user.first_name + (user.last_name ? ' ' + user.last_name : '');
+            if (user.photo_url) playerAvatar = user.photo_url;
         } else {
-            // Якщо даних немає (відкрито не через бота або в браузері)
-            document.getElementById('name').textContent = 'Відкрий апку через бота';
-            document.getElementById('ava-placeholder').textContent = '?';
+            let savedName = localStorage.getItem('fallbackName');
+            if (!savedName) {
+                let randomId = Math.floor(1000 + Math.random() * 9000);
+                savedName = "Лорд " + randomId;
+                localStorage.setItem('fallbackName', savedName);
+            }
+            playerName = savedName;
         }
 
-        // --- ПЕРЕКЛАДИ (для кнопок та підписів) ---
+        document.getElementById('name').innerText = playerName;
+
+        if (playerAvatar) {
+            const avaImg = document.getElementById('ava');
+            avaImg.src = playerAvatar;
+            avaImg.style.display = 'block';
+            document.getElementById('ava-placeholder').style.display = 'none';
+        } else {
+            document.getElementById('ava-placeholder').innerText = playerName.charAt(0).toUpperCase();
+        }
+
+        // --- ЛОГІКА ТЕСТУ СЕРВЕРА ---
+        window.addEventListener('load', function() {
+            if (window.Telegram?.WebApp) {
+                document.getElementById('saveServerBtn').style.display = 'block';
+            }
+        });
+
+        function saveProfileToServer() {
+            if (!tg.initData) {
+                tg.showAlert('Помилка: Telegram не передав initData. Відкрийте гру через кнопку Open.');
+                return;
+            }
+
+            if (!window.Telegram?.WebApp?.Serverless?.call) {
+                tg.showAlert('Помилка: Serverless недоступний.');
+                return;
+            }
+
+            tg.showAlert('Відправка тестового запиту на сервер...');
+
+            // ВИКЛИКАЄМО ВАШ ТЕСТОВИЙ ЕНДПОІНТ 'Test'
+            window.Telegram.WebApp.Serverless.call('Test', {}, (error, result) => {
+                if (error) {
+                    tg.showAlert('Помилка сервера: ' + (error.message || JSON.stringify(error)));
+                } else {
+                    tg.showAlert('Успіх! Сервер відповів: ' + (result.message || 'OK'));
+                }
+            });
+        }
+
+        // --- ПЕРЕКЛАДИ ---
         const translations = {
-            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:" },
-            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:" },
-            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:" }
+            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", save_to_server: "Тест Сервера" },
+            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", save_to_server: "Test Server" },
+            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", save_to_server: "Тест Сервера" }
         };
 
         window.addEventListener('load', function() {
