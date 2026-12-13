@@ -16,16 +16,29 @@
 
         /* Верхняя панель ресурсов */
         .top-bar {
-            background-color: rgba(0, 0, 0, 0.85); padding: 10px 5px;
+            background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px;
             display: flex; justify-content: space-around; align-items: center;
-            border-bottom: 1px solid #d4af37; font-size: 0.85rem; z-index: 10;
+            border-bottom: 1px solid #d4af37; font-size: 0.75rem; z-index: 10;
             flex-wrap: nowrap; gap: 2px;
         }
+        
+        .resource-block {
+            display: flex; flex-direction: column; align-items: center;
+        }
+        
         .resource { 
             display: flex; align-items: center; gap: 3px; 
             color: #d4af37; font-weight: bold; white-space: nowrap;
         }
         .resource-val { color: #fff; }
+        
+        /* Зелений текст приросту */
+        .resource-prod {
+            color: #4CAF50;
+            font-size: 0.65rem;
+            margin-top: 2px;
+            font-weight: bold;
+        }
 
         /* Контейнер для карт */
         .map-wrapper {
@@ -100,30 +113,18 @@
         .cell-icon { font-size: 1.8rem; margin-bottom: 5px; }
         .cell-title { font-size: 0.85rem; color: #d4af37; font-weight: bold; }
 
-        /* --- НАВИГАЦИЯ --- */
-        
-        /* Кнопка МЕНЮ (в правом нижнем углу) */
+        /* --- НАВІГАЦІЯ --- */
         .menu-btn {
-            position: absolute; 
-            bottom: 20px; 
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(0,0,0,0.85); 
-            border: 2px solid #d4af37; 
-            color: #d4af37;
-            cursor: pointer; 
-            font-weight: bold;
-            z-index: 100; 
-            font-size: 1.2rem;
+            position: absolute; bottom: 20px; right: 20px;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37;
+            cursor: pointer; font-weight: bold; z-index: 100; font-size: 1.2rem;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3);
             transition: all 0.2s;
         }
         .menu-btn:active { background: #2a2010; transform: scale(0.95); }
 
-        /* Кнопка НАЗАД (появляется только в локальном регионе) */
         .back-btn {
             position: absolute; top: 15px; left: 15px;
             background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
@@ -131,7 +132,6 @@
             z-index: 100; display: none;
         }
 
-        /* Классы для анимации */
         .zoom-in { transform: scale(2) !important; opacity: 0 !important; pointer-events: none; }
         .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
         .hide-global { display: none !important; }
@@ -139,18 +139,31 @@
 </head>
 <body>
 
-    <!-- Верхняя панель ресурсов -->
+    <!-- Верхня панель ресурсів -->
     <div class="top-bar">
-        <div class="resource">👥 <span class="resource-val" id="people">40</span></div>
-        <div class="resource">🪨 <span class="resource-val" id="stone">25к</span></div>
-        <div class="resource">🌲 <span class="resource-val" id="wood">30к</span></div>
-        <div class="resource">💰 <span class="resource-val" id="gold">20к</span></div>
-        <div class="resource">⛏️ <span class="resource-val" id="ore">50к</span></div>
+        <div class="resource-block">
+            <div class="resource">👥 <span class="resource-val" id="people">40</span></div>
+        </div>
+        <div class="resource-block">
+            <div class="resource">🪨 <span class="resource-val" id="stone">25к</span></div>
+            <div class="resource-prod">+1.2к/год</div>
+        </div>
+        <div class="resource-block">
+            <div class="resource">🌲 <span class="resource-val" id="wood">30к</span></div>
+            <div class="resource-prod">+1к/год</div>
+        </div>
+        <div class="resource-block">
+            <div class="resource">💰 <span class="resource-val" id="gold">20к</span></div>
+            <div class="resource-prod">+800/год</div>
+        </div>
+        <div class="resource-block">
+            <div class="resource">⛏️ <span class="resource-val" id="ore">50к</span></div>
+            <div class="resource-prod">+2к/год</div>
+        </div>
     </div>
 
     <div class="map-wrapper">
         
-        <!-- Кнопка Назад (только для локальной карты) -->
         <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
 
         <!-- ГЛОБАЛЬНАЯ КАРТА -->
@@ -175,11 +188,10 @@
 
     </div>
 
-    <!-- Кнопка Меню (круглая) -->
-    <button class="menu-btn" onclick="window.location.href='menu.html'" title="Меню">☰</button>
+    <button class="menu-btn" onclick="window.location.href='menu.html'">☰</button>
 
     <script>
-        // --- СЛОВАРИ ПЕРЕВОДОВ ---
+        // СЛОВАРИ ПЕРЕВОДОВ
         const translations = {
             ru: {
                 btn_back: "← Назад к карте",
@@ -209,7 +221,7 @@
             });
         }
 
-        // --- ЛОГИКА РЕСУРСОВ И ПРИРОСТА ---
+        // --- РЕСУРСИ ТА ПРИРІСТ ---
         let resources = { 
             people: 40, 
             stone: 25000, 
@@ -218,6 +230,7 @@
             ore: 50000 
         };
 
+        // Приріст в годину
         const production = {
             wood: 1000,
             stone: 1200,
@@ -241,6 +254,7 @@
             document.getElementById('ore').innerText = formatNumber(resources.ore);
         }
 
+        // Оновлення ресурсів (щосекунди додаємо 1/3600 частину від годинного приросту)
         setInterval(() => {
             resources.wood += production.wood / 3600;
             resources.stone += production.stone / 3600;
@@ -249,7 +263,7 @@
             updateUI();
         }, 1000);
 
-        // --- ЛОГИКА ПЕРЕХОДОВ ---
+        // --- ЛОГІКА ПЕРЕХОДІВ ---
         function enterRegion(id, nameRu, nameEn) {
             const globalMap = document.getElementById('globalMap');
             const localMap = document.getElementById('localMap');
@@ -285,7 +299,7 @@
             backBtn.style.display = 'none';
         }
 
-        // --- ЛОКАЛЬНАЯ СЕТКА ---
+        // --- ЛОКАЛЬНА СІТКА ---
         function generateLocalGrid(regionId) {
             const grid = document.getElementById('localGrid');
             grid.innerHTML = '';
@@ -307,7 +321,7 @@
             });
         }
 
-        // Инициализация
+        // Ініціалізація
         window.onload = function() {
             currentLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(currentLang);
