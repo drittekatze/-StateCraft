@@ -31,21 +31,22 @@
         .map-view {
             position: absolute; width: 100%; height: 100%;
             display: flex; align-items: center; justify-content: center;
-            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+            transition: transform 0.5s ease, opacity 0.5s ease;
         }
 
-        /* Обертка для карты */
+        /* Обертка для карты (фиксирует пропорции) */
         .map-container-inner {
             position: relative;
+            /* Ширина и высота задаются в зависимости от пропорций экрана */
             width: 100%; 
-            /* Убираем жесткую высоту, чтобы карта не сплющивалась */
+            max-width: 600px; /* Ограничиваем максимальную ширину, чтобы на ПК не было гигантским */
+            aspect-ratio: 1200 / 800; /* Жестко задаем пропорции картинки */
             display: flex; align-items: center; justify-content: center;
         }
 
         /* Стили для SVG */
         .map-svg {
-            width: 100%; 
-            height: auto; /* Высота подстраивается автоматически */
+            width: 100%; height: 100%;
             display: block;
         }
 
@@ -56,10 +57,9 @@
             stroke-width: 2;
             cursor: pointer;
             transition: all 0.3s ease;
-            vector-effect: non-scaling-stroke; /* Обводка не утолщается */
+            vector-effect: non-scaling-stroke;
         }
 
-        /* Эффект при нажатии/наведении */
         .region-polygon:hover, .region-polygon:active {
             fill: rgba(212, 175, 55, 0.4);
             stroke: #ffdf73;
@@ -106,11 +106,6 @@
             padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold;
             cursor: pointer;
         }
-
-        /* Анимации */
-        .zoom-in { transform: scale(2.5) !important; opacity: 0 !important; filter: blur(5px); }
-        .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
-        .hide-global { opacity: 0 !important; pointer-events: none !important; }
     </style>
 </head>
 <body>
@@ -128,27 +123,14 @@
         <div class="map-view" id="globalMap">
             <div class="map-container-inner">
                 
-                <!-- SVG КАРТА -->
-                <!-- preserveAspectRatio="xMidYMid meet" сохраняет пропорции -->
                 <svg viewBox="0 0 1200 800" class="map-svg" preserveAspectRatio="xMidYMid meet">
-                    
-                    <!-- Фоновая картинка -->
                     <image href="image_5621aded.jpg" x="0" y="0" width="1200" height="800" />
                     
-                    <!-- РЕГИОНЫ -->
-                    <!-- Запад -->
+                    <!-- Регионы -->
                     <polygon class="region-polygon" points="454,593 458,558 489,532 529,515 542,489 564,475 564,445 537,432 533,397 507,375 498,340 507,309 533,283 542,248 529,213 498,191 463,183 432,183 397,183 380,156 353,135 314,148 283,165 248,183 231,161 205,170 187,191 165,209 152,226 170,244 178,266 156,283 152,309 130,322 143,357 170,362 183,375 170,401 183,427 213,432 231,401 226,371 261,362 292,349 327,344 301,371 292,392 270,410 248,427 231,458 244,484 270,493 288,467 318,471 336,502 336,532 305,541 305,572 332,598 340,624 358,642 384,642 410,624 437,611" onclick="enterRegion('west', 'Западные Земли')" />
-                    
-                    <!-- Север -->
                     <polygon class="region-polygon" points="918,169 913,195 887,211 859,236 831,262 796,261 768,276 730,280 693,270 663,243 639,236 612,244 573,261 539,254 519,213 488,191 466,169 436,164 431,138 436,108 458,86 484,95 510,86 536,90 545,64 571,64 598,60 624,73 650,77 633,99 659,116 693,129 715,125 737,108 737,73 767,73 811,103 842,94 864,90 881,112 907,103 929,125 938,147" onclick="enterRegion('north', 'Северные Горы')" />
-                    
-                    <!-- Центр -->
                     <polygon class="region-polygon" points="640,245 610,230 583,247 544,256 531,291 513,313 496,339 496,370 513,392 531,413 544,435 566,453 579,470 605,457 632,470 662,488 693,501 719,488 750,483 772,470 798,461 824,448 837,427 850,409 864,392 877,357 868,330 846,313 824,295 820,269 780,260 754,282 719,282 689,269 667,252" onclick="enterRegion('center', 'Центральный Замок')" />
-                    
-                    <!-- Восток -->
                     <polygon class="region-polygon" points="929,179 907,201 872,209 859,240 833,253 820,279 829,306 846,323 864,340 868,375 859,406 842,432 833,454 837,480 859,485 881,507 907,511 934,520 942,546 960,576 991,576 1017,568 1039,546 1065,546 1083,533 1109,524 1126,502 1122,472 1148,467 1161,445 1161,410 1157,380 1153,354 1139,323 1118,340 1087,354 1052,354 1061,327 1083,306 1109,288 1096,249 1061,244 1030,257 991,244 999,218 1021,192 985,149 963,178" onclick="enterRegion('east', 'Восточные Земли')" />
-                    
-                    <!-- Юг -->
                     <polygon class="region-polygon" points="456,598 456,563 474,550 491,532 522,519 540,488 566,475 592,462 627,466 649,475 667,493 693,501 728,484 759,484 780,462 820,449 842,471 872,497 890,519 921,510 938,536 951,558 953,584 973,602 973,633 943,628 912,628 881,611 886,646 864,672 842,646 829,619 811,659 789,681 759,694 724,698 689,689 653,681 632,659 623,628 610,602 579,598 570,626 569,643 540,641 513,654 487,668 465,646 448,624" onclick="enterRegion('south', 'Южные Леса')" />
                 </svg>
 
@@ -193,16 +175,21 @@
             const localTitle = document.getElementById('localTitle');
             const backBtn = document.getElementById('backBtn');
 
-            globalMap.classList.add('zoom-in');
+            globalMap.style.transform = 'scale(2.5)';
+            globalMap.style.opacity = '0';
             
             setTimeout(() => {
                 localTitle.innerText = regionName;
                 generateLocalGrid(regionId);
 
-                globalMap.classList.add('hide-global');
-                globalMap.classList.remove('zoom-in');
+                globalMap.style.display = 'none';
+                localMap.style.display = 'flex';
+                
+                setTimeout(() => {
+                    localMap.style.transform = 'scale(1)';
+                    localMap.style.opacity = '1';
+                }, 50);
 
-                localMap.classList.add('show-local');
                 backBtn.style.display = 'block';
             }, 500);
         }
@@ -212,9 +199,16 @@
             const localMap = document.getElementById('localMap');
             const backBtn = document.getElementById('backBtn');
 
-            localMap.classList.remove('show-local');
-            backBtn.style.display = 'none';
-            globalMap.classList.remove('hide-global');
+            localMap.style.transform = 'scale(0.8)';
+            localMap.style.opacity = '0';
+            
+            setTimeout(() => {
+                localMap.style.display = 'none';
+                globalMap.style.display = 'flex';
+                globalMap.style.transform = 'scale(1)';
+                globalMap.style.opacity = '1';
+                backBtn.style.display = 'none';
+            }, 300);
         }
 
         const sectorNames = ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"];
@@ -238,4 +232,4 @@
         }
     </script>
 </body>
-</html>
+                        </html>
