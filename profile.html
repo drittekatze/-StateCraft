@@ -150,47 +150,44 @@
             document.getElementById('ava-placeholder').innerText = playerName.charAt(0).toUpperCase();
         }
 
-        // --- ЛОГІКА ЗБЕРЕЖЕННЯ НА СЕРВЕР ---
+        // --- ЛОГІКА ЗБЕРЕЖЕННЯ НА СЕРВЕР (З ТЕСТАМИ) ---
         window.addEventListener('load', function() {
-            // Показуємо кнопку тільки якщо ми в Telegram і Serverless доступний
             if (window.Telegram?.WebApp?.Serverless?.call) {
                 document.getElementById('saveServerBtn').style.display = 'block';
             }
         });
 
         function saveProfileToServer() {
-    // Перевіряємо, чи взагалі існує об'єкт Serverless
-    if (!window.Telegram?.WebApp?.Serverless) {
-        tg.showAlert('Помилка: Telegram Serverless не підключений до цього додатку.');
-        return;
-    }
+            // ТЕСТ 1: Перевіряємо, чи взагалі працює функція
+            alert("1. Кнопка натиснута! Починаю перевірку...");
 
-    // Перевіряємо, чи є метод call
-    if (typeof window.Telegram.WebApp.Serverless.call !== 'function') {
-        tg.showAlert('Помилка: метод Serverless.call недоступний. Перевірте налаштування в BotFather.');
-        return;
-    }
+            // ТЕСТ 2: Перевіряємо наявність об'єкта Serverless
+            if (!window.Telegram || !window.Telegram.WebApp || !window.Telegram.WebApp.Serverless) {
+                alert("2. ПОМИЛКА: Об'єкт Serverless не знайдено. Ваша версія Telegram не підтримує цю функцію, або вона не увімкнена в BotFather.");
+                return;
+            }
 
-    tg.showAlert('Відправка даних на сервер... (зачекайте)');
+            // ТЕСТ 3: Перевіряємо наявність методу call
+            if (typeof window.Telegram.WebApp.Serverless.call !== 'function') {
+                alert("3. ПОМИЛКА: Метод call не знайдено всередині Serverless.");
+                return;
+            }
 
-    // Викликаємо ендпоінт
-    window.Telegram.WebApp.Serverless.call('saveScore', { 
-        score: 1 
-    }, (error, result) => {
-        
-        // Якщо сталася помилка
-        if (error) {
-            console.error('Помилка сервера:', error);
-            // Виводимо деталі помилки на екран
-            tg.showAlert('Помилка: ' + (error.message || JSON.stringify(error)));
-            return;
+            alert("4. Serverless знайдено! Відправляю запит на сервер...");
+
+            // ТЕСТ 4: Відправляємо запит
+            try {
+                window.Telegram.WebApp.Serverless.call('saveScore', { score: 1 }, (error, result) => {
+                    if (error) {
+                        alert("5. ПОМИЛКА ВІД СЕРВЕРА: " + JSON.stringify(error));
+                    } else {
+                        alert("6. УСПІХ! Сервер відповів: " + JSON.stringify(result));
+                    }
+                });
+            } catch (e) {
+                alert("7. КРИТИЧНА ПОМИЛКА: " + e.message);
+            }
         }
-        
-        // Якщо успіх
-        console.log('Успіх:', result);
-        tg.showAlert('Сервер відповів: ' + (result.message || 'Успішно!'));
-    });
-}
 
         // --- ПЕРЕКЛАДИ ---
         const translations = {
