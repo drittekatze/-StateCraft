@@ -16,11 +16,16 @@
 
         /* Верхняя панель ресурсов */
         .top-bar {
-            background-color: rgba(0, 0, 0, 0.85); padding: 10px;
-            display: flex; justify-content: space-around;
-            border-bottom: 1px solid #d4af37; font-size: 0.9rem; z-index: 10;
+            background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px;
+            display: flex; justify-content: space-around; align-items: center;
+            border-bottom: 1px solid #d4af37; font-size: 0.8rem; z-index: 10;
+            flex-wrap: nowrap; gap: 5px;
         }
-        .resource { display: flex; align-items: center; gap: 5px; color: #d4af37; font-weight: bold; }
+        .resource { 
+            display: flex; align-items: center; gap: 3px; 
+            color: #d4af37; font-weight: bold; white-space: nowrap;
+        }
+        .resource-val { color: #fff; }
 
         /* Контейнер для карт */
         .map-wrapper {
@@ -95,31 +100,12 @@
         .cell-icon { font-size: 1.8rem; margin-bottom: 5px; }
         .cell-title { font-size: 0.85rem; color: #d4af37; font-weight: bold; }
 
-        /* Кнопка НАЗАД (вынесена из локальной карты) */
+        /* Кнопка НАЗАД */
         .back-btn {
-            position: absolute; 
-            top: 15px; 
-            left: 15px;
-            background: rgba(0,0,0,0.8); 
-            border: 1px solid #d4af37; 
-            color: #d4af37;
-            padding: 8px 15px; 
-            border-radius: 6px; 
-            cursor: pointer; 
-            font-weight: bold;
-            z-index: 100; /* Поверх всего */
-            display: none;
-        }
-
-        .bottom-bar {
-            background-color: rgba(0, 0, 0, 0.9); padding: 15px; display: flex; justify-content: space-around;
-            border-top: 1px solid #d4af37; z-index: 10;
-        }
-        .action-btn {
-            background: linear-gradient(to bottom, #3a2e1a, #1a150c);
-            border: 2px solid #d4af37; color: #d4af37;
-            padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold;
-            cursor: pointer;
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;
+            z-index: 100; display: none;
         }
 
         /* Классы для анимации */
@@ -130,16 +116,18 @@
 </head>
 <body>
 
+    <!-- Верхняя панель ресурсов -->
     <div class="top-bar">
-        <div class="resource">💰 <span id="gold">100</span></div>
-        <div class="resource">🌲 <span id="wood">50</span></div>
-        <div class="resource">🪨 <span id="stone">20</span></div>
-        <div class="resource">👥 <span id="people">10</span></div>
+        <div class="resource">👥 <span class="resource-val" id="people">40</span></div>
+        <div class="resource">🪨 <span class="resource-val" id="stone">25к</span></div>
+        <div class="resource">🌲 <span class="resource-val" id="wood">30к</span></div>
+        <div class="resource">💰 <span class="resource-val" id="gold">20к</span></div>
+        <div class="resource">⛏️ <span class="resource-val" id="ore">50к</span></div>
     </div>
 
     <div class="map-wrapper">
         
-        <!-- Кнопка Назад (вне карт, чтобы всегда кликалась) -->
+        <!-- Кнопка Назад -->
         <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
 
         <!-- ГЛОБАЛЬНАЯ КАРТА -->
@@ -164,32 +152,21 @@
 
     </div>
 
-    <div class="bottom-bar">
-        <button class="action-btn" onclick="gatherResources()" data-i18n="btn_collect">Собирать</button>
-        <button class="action-btn" onclick="upgrade()" data-i18n="btn_upgrade">Улучшить</button>
-    </div>
-
     <script>
         // --- СЛОВАРИ ПЕРЕВОДОВ ---
         const translations = {
             ru: {
                 btn_back: "← Назад к карте",
-                btn_collect: "Собирать",
-                btn_upgrade: "Улучшить",
                 alert_sec: "Вы выбрали сектор: ",
                 sectors: ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"]
             },
             en: {
                 btn_back: "← Back to map",
-                btn_collect: "Collect",
-                btn_upgrade: "Upgrade",
                 alert_sec: "You selected sector: ",
                 sectors: ["Forest", "Glade", "River", "Hills", "Ruins", "Village", "Mine", "Bridge", "Coast", "Camp"]
             },
             uk: {
                 btn_back: "← Назад до карти",
-                btn_collect: "Збирати",
-                btn_upgrade: "Покращити",
                 alert_sec: "Ви обрали сектор: ",
                 sectors: ["Ліс", "Поляна", "Річка", "Пагорби", "Руїни", "Село", "Шахта", "Міст", "Узбережжя", "Табір"]
             }
@@ -206,20 +183,49 @@
             });
         }
 
-        // --- ЛОГИКА РЕСУРСОВ ---
-        let resources = { gold: 100, wood: 50, stone: 20, people: 10 };
+        // --- ЛОГИКА РЕСУРСОВ И ПРИРОСТА ---
+        let resources = { 
+            people: 40, 
+            stone: 25000, 
+            wood: 30000, 
+            gold: 20000, 
+            ore: 50000 
+        };
+
+        // Прирост в час
+        const production = {
+            wood: 1000,
+            stone: 1200,
+            gold: 800,
+            ore: 2000
+        };
+
+        // ФУНКЦИЯ ДЛЯ СОКРАЩЕНИЯ ЧИСЕЛ (25к, 1.2м)
+        function formatNumber(num) {
+            num = Math.floor(num);
+            if (num >= 1000000000) return (num / 1000000000).toFixed(1).replace('.0', '') + 'б';
+            if (num >= 1000000) return (num / 1000000).toFixed(1).replace('.0', '') + 'м';
+            if (num >= 1000) return (num / 1000).toFixed(1).replace('.0', '') + 'к';
+            return num.toString();
+        }
+
         function updateUI() {
-            document.getElementById('gold').innerText = resources.gold;
-            document.getElementById('wood').innerText = resources.wood;
-            document.getElementById('stone').innerText = resources.stone;
-            document.getElementById('people').innerText = resources.people;
+            document.getElementById('people').innerText = formatNumber(resources.people);
+            document.getElementById('stone').innerText = formatNumber(resources.stone);
+            document.getElementById('wood').innerText = formatNumber(resources.wood);
+            document.getElementById('gold').innerText = formatNumber(resources.gold);
+            document.getElementById('ore').innerText = formatNumber(resources.ore);
         }
-        function gatherResources() { resources.gold += 10; resources.wood += 5; updateUI(); }
-        function upgrade() {
-            if (resources.gold >= 50) { resources.gold -= 50; resources.people += 1; alert("+1 житель."); } 
-            else { alert("Недостаточно золота!"); }
+
+        // Имитация прироста ресурсов в реальном времени (для теста)
+        setInterval(() => {
+            resources.wood += production.wood / 3600;
+            resources.stone += production.stone / 3600;
+            resources.gold += production.gold / 3600;
+            resources.ore += production.ore / 3600;
             updateUI();
-        }
+        }, 1000);
+
 
         // --- ЛОГИКА ПЕРЕХОДОВ ---
         function enterRegion(id, nameRu, nameEn) {
@@ -269,10 +275,10 @@
             shuffledNames.forEach((name, index) => {
                 const cell = document.createElement('div');
                 cell.className = 'local-cell';
-                // Используем обычный alert для надежности
                 cell.onclick = function() {
                     document.querySelectorAll('.local-cell').forEach(c => c.classList.remove('active'));
                     this.classList.add('active');
+                    // Показываем красивое окно через API Telegram
                     tg.showAlert(translations[currentLang].alert_sec + name);
                 };
                 cell.innerHTML = `<div class="cell-icon">${icons[index % icons.length]}</div><div class="cell-title">${name}</div>`;
