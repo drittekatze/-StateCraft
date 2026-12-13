@@ -25,7 +25,6 @@
         .profile-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
         .profile-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
         
-        /* Аватарка з можливістю зміни */
         .avatar-frame-wrapper {
             position: relative; width: 120px; height: 120px; margin: 0 auto 15px auto; padding: 5px; border-radius: 50%;
             background: conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37); box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
@@ -39,7 +38,6 @@
         }
         .change-ava-hint { position: absolute; bottom: -5px; background: #d4af37; color: #000; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
 
-        /* Поле для нікнейму */
         .name-input {
             background: transparent; border: none; border-bottom: 1px dashed #d4af37;
             color: #fff; font-size: 1.8rem; text-align: center; width: 80%; margin-bottom: 5px;
@@ -58,39 +56,34 @@
         .stat-value { font-size: 1.2rem; color: #ffdf73; font-weight: bold; }
         .stat-label { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 3px; letter-spacing: 0.5px;}
         
-        /* Блок прив'язки ТГ */
-        .link-block {
-            background: rgba(0, 0, 0, 0.3); border: 1px solid #3a2e1a; border-radius: 8px;
-            padding: 15px; margin-top: 15px; text-align: left;
+        /* Кнопки налаштувань */
+        .settings-btn {
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid #d4af37; color: #d4af37;
+            border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
         }
+        .settings-btn:active { background: rgba(212, 175, 55, 0.2); }
+
+        /* Блок прив'язки ТГ */
+        .link-block { background: rgba(0, 0, 0, 0.3); border: 1px solid #3a2e1a; border-radius: 8px; padding: 15px; margin-top: 15px; text-align: left; }
         .link-block label { font-size: 0.8rem; color: #aaa; display: block; margin-bottom: 5px;}
         .tg-input-row { display: flex; gap: 10px; }
-        .tg-input {
-            flex-grow: 1; background: #1b2735; border: 1px solid #555; color: #fff;
-            padding: 8px; border-radius: 6px; outline: none; font-size: 0.9rem;
-        }
-        .send-code-btn {
-            background: #d4af37; border: none; color: #000; padding: 8px 12px;
-            border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.8rem;
-        }
-
-        /* Блок вибору рамок */
-        .frames-block { margin-top: 15px; text-align: left; }
-        .frames-title { font-size: 0.9rem; color: #d4af37; margin-bottom: 10px; }
-        .frames-grid { display: flex; gap: 10px; justify-content: center; }
-        .frame-option {
-            width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.7rem; color: #fff; font-weight: bold; text-shadow: 1px 1px 2px #000;
-        }
-        .frame-bronze { background: linear-gradient(45deg, #cd7f32, #8b4513); border: 2px solid #cd7f32; }
-        .frame-silver { background: linear-gradient(45deg, #c0c0c0, #808080); border: 2px solid #c0c0c0; }
-        .frame-gold { background: linear-gradient(45deg, #ffd700, #b8860b); border: 2px solid #ffd700; }
-        .frame-option.active { box-shadow: 0 0 15px #fff; transform: scale(1.1); }
+        .tg-input { flex-grow: 1; background: #1b2735; border: 1px solid #555; color: #fff; padding: 8px; border-radius: 6px; outline: none; font-size: 0.9rem; }
+        .send-code-btn { background: #d4af37; border: none; color: #000; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
 
         .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 15px;}
         .donate-label { font-size: 0.9rem; color: #d4af37; display: flex; align-items: center; gap: 8px;}
         .donate-value { font-size: 1.2rem; color: #fff; font-weight: bold; }
+        
+        /* Модальне вікно для рамок */
+        .frame-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; }
+        .frame-modal-content { background: #1b2735; border: 2px solid #d4af37; border-radius: 12px; padding: 20px; text-align: center; width: 80%; max-width: 300px; }
+        .frame-options-row { display: flex; justify-content: space-around; margin-top: 15px; margin-bottom: 15px; }
+        .frame-option { width: 60px; height: 60px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #fff; font-weight: bold; text-shadow: 1px 1px 2px #000; }
+        .frame-bronze { background: linear-gradient(45deg, #cd7f32, #8b4513); border: 2px solid #cd7f32; }
+        .frame-silver { background: linear-gradient(45deg, #c0c0c0, #808080); border: 2px solid #c0c0c0; }
+        .frame-gold { background: linear-gradient(45deg, #ffd700, #b8860b); border: 2px solid #ffd700; }
+        .close-frame-btn { background: #b33a3a; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -105,7 +98,7 @@
         <div class="avatar-frame-wrapper" id="avatarFrame" onclick="document.getElementById('fileInput').click()">
             <img id="ava" class="avatar" style="display: none;">
             <div id="ava-placeholder" class="avatar-placeholder">?</div>
-            <div class="change-ava-hint">Змінити</div>
+            <div class="change-ava-hint" data-i18n="change">Змінити</div>
         </div>
         <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
 
@@ -126,6 +119,13 @@
 
         <div class="divider"></div>
 
+        <!-- Кнопка зміни рамки -->
+        <button class="settings-btn" onclick="openFrameModal()">
+            <span data-i18n="change_frame_btn">Змінити рамку профілю</span>
+            <span>🖼️</span>
+        </button>
+
+        <!-- Блок прив'язки Telegram -->
         <div class="link-block">
             <label data-i18n="link_tg">Прив'язка Telegram для перенесення</label>
             <div class="tg-input-row">
@@ -135,18 +135,22 @@
             <div id="linkStatus" style="font-size: 0.8rem; color: #4CAF50; margin-top: 5px; display: none;"></div>
         </div>
 
-        <div class="frames-block">
-            <div class="frames-title" data-i18n="choose_frame">Оберіть рамку профілю:</div>
-            <div class="frames-grid">
-                <div class="frame-option frame-bronze" onclick="changeFrame('bronze')">Бронза</div>
-                <div class="frame-option frame-silver" onclick="changeFrame('silver')">Срібло</div>
-                <div class="frame-option frame-gold active" onclick="changeFrame('gold')">Золото</div>
-            </div>
-        </div>
-
         <div class="donate-block">
             <div class="donate-label">💎 <span data-i18n="donate_bought">Куплено доната:</span></div>
             <div class="donate-value">0</div>
+        </div>
+    </div>
+
+    <!-- Модальне вікно вибору рамки -->
+    <div class="frame-modal" id="frameModal">
+        <div class="frame-modal-content">
+            <h3 style="color: #d4af37; margin-bottom: 10px;" data-i18n="choose_frame">Оберіть рамку:</h3>
+            <div class="frame-options-row">
+                <div class="frame-option frame-bronze" onclick="changeFrame('bronze')">Бронза</div>
+                <div class="frame-option frame-silver" onclick="changeFrame('silver')">Срібло</div>
+                <div class="frame-option frame-gold" onclick="changeFrame('gold')">Золото</div>
+            </div>
+            <button class="close-frame-btn" onclick="closeFrameModal()" data-i18n="close">Закрити</button>
         </div>
     </div>
 
@@ -168,7 +172,7 @@
             }
 
             let savedFrame = localStorage.getItem('playerFrame') || 'gold';
-            changeFrame(savedFrame);
+            applyFrame(savedFrame);
 
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(savedLang);
@@ -194,22 +198,31 @@
             }
         }
 
+        // --- ЛОГІКА РАМОК ---
+        function openFrameModal() {
+            document.getElementById('frameModal').style.display = 'flex';
+        }
+
+        function closeFrameModal() {
+            document.getElementById('frameModal').style.display = 'none';
+        }
+
         function changeFrame(frameType) {
+            applyFrame(frameType);
+            localStorage.setItem('playerFrame', frameType);
+            closeFrameModal();
+        }
+
+        function applyFrame(frameType) {
             const frameWrapper = document.getElementById('avatarFrame');
             let bg = '';
-            
             if (frameType === 'bronze') bg = 'conic-gradient(from 0deg, #cd7f32, #8b4513, #cd7f32)';
             else if (frameType === 'silver') bg = 'conic-gradient(from 0deg, #c0c0c0, #808080, #c0c0c0)';
             else bg = 'conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37)';
-
             frameWrapper.style.background = bg;
-            localStorage.setItem('playerFrame', frameType);
-
-            document.querySelectorAll('.frame-option').forEach(el => el.classList.remove('active'));
-            const activeBtn = document.querySelector(`.frame-${frameType}`);
-            if (activeBtn) activeBtn.classList.add('active');
         }
 
+        // --- ЛОГІКА ПРИВ'ЯЗКИ ТЕЛЕГРАМ ---
         function sendLinkCode() {
             let username = document.getElementById('tgUsername').value.trim();
             if (!username || !username.startsWith('@')) {
@@ -217,21 +230,27 @@
                 return;
             }
 
+            // Генеруємо випадковий код з 9 символів
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
             let code = '';
             for (let i = 0; i < 9; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
 
+            // Зберігаємо код у пам'ять
+            localStorage.setItem('linkCode', code);
+
+            // Показуємо вікно з інструкцією
+            tg.showAlert(`Код для прив'язки: ${code}\n\nНапишіть боту @StateCraft_official_bot команду:\n/link ${code}`);
+            
             const statusDiv = document.getElementById('linkStatus');
             statusDiv.style.display = 'block';
-            statusDiv.innerHTML = `Код <b>${code}</b> відправлено боту. Введіть його в чаті з ботом для прив'язки!`;
-            
-            tg.showAlert(`Імітація: Код ${code} відправлено на ${username}.`);
+            statusDiv.innerHTML = `Ваш код: <b>${code}</b> (введіть /link ${code} в боті)`;
         }
 
+        // --- ПЕРЕКЛАДИ ---
         const translations = {
-            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", link_tg: "Привязка Telegram для переноса", send_code: "Получить код", choose_frame: "Выберите рамку профиля:" },
-            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", link_tg: "Link Telegram for transfer", send_code: "Get Code", choose_frame: "Choose profile frame:" },
-            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", link_tg: "Прив'язка Telegram для перенесення", send_code: "Отримати код", choose_frame: "Оберіть рамку профілю:" }
+            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", link_tg: "Привязка Telegram для переноса", send_code: "Получить код", change: "Изменить", change_frame_btn: "Изменить рамку профиля", choose_frame: "Выберите рамку:", close: "Закрыть" },
+            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", link_tg: "Link Telegram for transfer", send_code: "Get Code", change: "Change", change_frame_btn: "Change profile frame", choose_frame: "Choose frame:", close: "Close" },
+            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", link_tg: "Прив'язка Telegram для перенесення", send_code: "Отримати код", change: "Змінити", change_frame_btn: "Змінити рамку профілю", choose_frame: "Оберіть рамку:", close: "Закрити" }
         };
 
         function applyLanguage(lang) {
