@@ -159,32 +159,38 @@
         });
 
         function saveProfileToServer() {
-            // Тестові дані для відправки (пізніше замінимо на реальні змінні)
-            let testData = {
-                level: 1,
-                victories: 0,
-                defense: 0,
-                donate: 0
-            };
+    // Перевіряємо, чи взагалі існує об'єкт Serverless
+    if (!window.Telegram?.WebApp?.Serverless) {
+        tg.showAlert('Помилка: Telegram Serverless не підключений до цього додатку.');
+        return;
+    }
 
-            tg.showAlert('Відправка даних на сервер...');
+    // Перевіряємо, чи є метод call
+    if (typeof window.Telegram.WebApp.Serverless.call !== 'function') {
+        tg.showAlert('Помилка: метод Serverless.call недоступний. Перевірте налаштування в BotFather.');
+        return;
+    }
 
-            // Виклик ендпоінту saveScore
-            window.Telegram.WebApp.Serverless.call('saveScore', { 
-                score: testData.level, // Передаємо рівень як "очки"
-                data: testData         // Передаємо всю статистику
-            }, (error, result) => {
-                
-                if (error) {
-                    console.error('Помилка сервера:', error);
-                    tg.showAlert('Помилка: ' + (error.message || 'Не вдалося зберегти'));
-                    return;
-                }
-                
-                console.log('Успіх:', result);
-                tg.showAlert(result.message || 'Дані успішно збережено!');
-            });
+    tg.showAlert('Відправка даних на сервер... (зачекайте)');
+
+    // Викликаємо ендпоінт
+    window.Telegram.WebApp.Serverless.call('saveScore', { 
+        score: 1 
+    }, (error, result) => {
+        
+        // Якщо сталася помилка
+        if (error) {
+            console.error('Помилка сервера:', error);
+            // Виводимо деталі помилки на екран
+            tg.showAlert('Помилка: ' + (error.message || JSON.stringify(error)));
+            return;
         }
+        
+        // Якщо успіх
+        console.log('Успіх:', result);
+        tg.showAlert('Сервер відповів: ' + (result.message || 'Успішно!'));
+    });
+}
 
         // --- ПЕРЕКЛАДИ ---
         const translations = {
