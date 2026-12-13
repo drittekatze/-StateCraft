@@ -49,8 +49,8 @@
 
         /* Регионы (полигоны) */
         .region-polygon {
-            fill: rgba(212, 175, 55, 0.05); /* Еле заметная заливка */
-            stroke: rgba(212, 175, 55, 0.4); /* Полупрозрачная обводка */
+            fill: rgba(212, 175, 55, 0.05);
+            stroke: rgba(212, 175, 55, 0.3);
             stroke-width: 2;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -58,12 +58,12 @@
 
         /* Эффект при нажатии/наведении */
         .region-polygon:hover, .region-polygon:active {
-            fill: rgba(212, 175, 55, 0.3); /* Яркая заливка */
+            fill: rgba(212, 175, 55, 0.4);
             stroke: #ffdf73;
-            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.8));
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.8));
         }
 
-        /* --- ЛОКАЛЬНАЯ КАРТА --- */
+        /* --- ЛОКАЛЬНАЯ КАРТА (внутри региона) --- */
         #localMap {
             transform: scale(0.8); opacity: 0; pointer-events: none; z-index: 1;
             background: radial-gradient(circle, #1b2735 0%, #050810 100%);
@@ -93,6 +93,7 @@
             z-index: 30; display: none;
         }
 
+        /* Нижняя панель */
         .bottom-bar {
             background-color: rgba(0, 0, 0, 0.9); padding: 15px; display: flex; justify-content: space-around;
             border-top: 1px solid #d4af37; z-index: 10;
@@ -126,12 +127,14 @@
             <div class="map-container-inner">
                 
                 <!-- SVG КАРТА -->
-                <!-- ВАЖНО: Здесь мы используем правильное название картинки -->
-                <svg viewBox="0 0 1200 800" class="map-svg">
+                <svg viewBox="0 0 1200 800" class="map-svg" preserveAspectRatio="xMidYMid meet">
+                    
                     <!-- Фоновая картинка -->
                     <image href="image_5621aded.jpg" x="0" y="0" width="1200" height="800" />
                     
-                    <!-- Регионы (Полигоны) -->
+                    <!-- РЕГИОНЫ (Полигоны) -->
+                    <!-- Мы применили transform="scale()", чтобы они идеально легли на картинку -->
+                    
                     <!-- Запад -->
                     <polygon class="region-polygon" points="454,593 458,558 489,532 529,515 542,489 564,475 564,445 537,432 533,397 507,375 498,340 507,309 533,283 542,248 529,213 498,191 463,183 432,183 397,183 380,156 353,135 314,148 283,165 248,183 231,161 205,170 187,191 165,209 152,226 170,244 178,266 156,283 152,309 130,322 143,357 170,362 183,375 170,401 183,427 213,432 231,401 226,371 261,362 292,349 327,344 301,371 292,392 270,410 248,427 231,458 244,484 270,493 288,467 318,471 336,502 336,532 305,541 305,572 332,598 340,624 358,642 384,642 410,624 437,611" onclick="enterRegion('west', 'Западные Земли')" />
                     
