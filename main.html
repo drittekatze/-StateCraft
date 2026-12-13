@@ -39,7 +39,7 @@
             position: relative;
             width: 100%; 
             max-width: 800px;
-            aspect-ratio: 1200 / 800; /* Пропорции картинки */
+            aspect-ratio: 1200 / 800;
             display: flex; align-items: center; justify-content: center;
             background-image: url('image_5621aded.jpg');
             background-size: 100% 100%;
@@ -95,11 +95,20 @@
         .cell-icon { font-size: 1.8rem; margin-bottom: 5px; }
         .cell-title { font-size: 0.85rem; color: #d4af37; font-weight: bold; }
 
+        /* Кнопка НАЗАД (вынесена из локальной карты) */
         .back-btn {
-            position: absolute; top: 15px; left: 15px;
-            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
-            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;
-            z-index: 30; display: none;
+            position: absolute; 
+            top: 15px; 
+            left: 15px;
+            background: rgba(0,0,0,0.8); 
+            border: 1px solid #d4af37; 
+            color: #d4af37;
+            padding: 8px 15px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold;
+            z-index: 100; /* Поверх всего */
+            display: none;
         }
 
         .bottom-bar {
@@ -112,6 +121,11 @@
             padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold;
             cursor: pointer;
         }
+
+        /* Классы для анимации */
+        .zoom-in { transform: scale(2) !important; opacity: 0 !important; pointer-events: none; }
+        .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
+        .hide-global { display: none !important; }
     </style>
 </head>
 <body>
@@ -125,10 +139,12 @@
 
     <div class="map-wrapper">
         
+        <!-- Кнопка Назад (вне карт, чтобы всегда кликалась) -->
+        <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
+
         <!-- ГЛОБАЛЬНАЯ КАРТА -->
         <div class="map-view" id="globalMap">
             <div class="map-container-inner">
-                <!-- Регионы -->
                 <div class="region-btn r-west" onclick="enterRegion('west', 'Западные Земли', 'West Lands')"></div>
                 <div class="region-btn r-north" onclick="enterRegion('north', 'Северные Горы', 'North Mountains')"></div>
                 <div class="region-btn r-center" onclick="enterRegion('center', 'Центральный Замок', 'Central Castle')"></div>
@@ -139,7 +155,6 @@
 
         <!-- ЛОКАЛЬНАЯ КАРТА -->
         <div class="map-view" id="localMap">
-            <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
             <h2 id="localTitle" style="color: #d4af37; margin-bottom: 20px; text-shadow: 0 0 10px #000; z-index: 5;">Название региона</h2>
             
             <div class="local-grid" id="localGrid">
@@ -182,7 +197,6 @@
 
         let currentLang = localStorage.getItem('gameLang') || 'ru';
 
-        // Применение языка
         function applyLanguage(lang) {
             document.querySelectorAll('[data-i18n]').forEach(element => {
                 const key = element.getAttribute('data-i18n');
@@ -214,26 +228,16 @@
             const localTitle = document.getElementById('localTitle');
             const backBtn = document.getElementById('backBtn');
 
-            // Анимация зума
-            globalMap.style.transform = 'scale(2)';
-            globalMap.style.opacity = '0';
+            globalMap.classList.add('zoom-in');
             
             setTimeout(() => {
-                // Устанавливаем название в зависимости от языка
                 if (currentLang === 'en') localTitle.innerText = nameEn;
                 else localTitle.innerText = nameRu; 
 
                 generateLocalGrid(id);
 
-                // Скрываем глобальную и показываем локальную
-                globalMap.style.display = 'none';
-                localMap.style.display = 'flex';
-                
-                setTimeout(() => {
-                    localMap.style.transform = 'scale(1)';
-                    localMap.style.opacity = '1';
-                }, 50);
-                
+                globalMap.classList.add('hide-global');
+                localMap.classList.add('show-local');
                 backBtn.style.display = 'block';
             }, 400);
         }
@@ -243,50 +247,40 @@
             const localMap = document.getElementById('localMap');
             const backBtn = document.getElementById('backBtn');
 
-            localMap.style.transform = 'scale(0.8)';
-            localMap.style.opacity = '0';
+            localMap.classList.remove('show-local');
+            globalMap.classList.remove('hide-global');
             
             setTimeout(() => {
-                localMap.style.display = 'none';
-                globalMap.style.display = 'flex';
-                globalMap.style.transform = 'scale(1)';
-                globalMap.style.opacity = '1';
-                backBtn.style.display = 'none';
-            }, 300);
+                globalMap.classList.remove('zoom-in');
+            }, 50);
+
+            backBtn.style.display = 'none';
         }
 
-        // --- ЛОКАЛЬНАЯ СЕТКА СЕКТОРОВ ---
+        // --- ЛОКАЛЬНАЯ СЕТКА ---
         function generateLocalGrid(regionId) {
             const grid = document.getElementById('localGrid');
             grid.innerHTML = '';
             
-            // Берем названия из словаря текущего языка
             let currentSectors = [...translations[currentLang].sectors];
-            
-            // Перемешиваем
             let shuffledNames = currentSectors.sort(() => 0.5 - Math.random());
-            
             const icons = ["🌲", "⛰️", "🏞️", "🏕️", "🏰", "⚒️", "🌉", "🏖️", "⛺", "💎"];
 
             shuffledNames.forEach((name, index) => {
                 const cell = document.createElement('div');
                 cell.className = 'local-cell';
-                
+                // Используем обычный alert для надежности
                 cell.onclick = function() {
                     document.querySelectorAll('.local-cell').forEach(c => c.classList.remove('active'));
                     this.classList.add('active');
-                    alert(translations[currentLang].alert_sec + name);
+                    tg.showAlert(translations[currentLang].alert_sec + name);
                 };
-                
-                cell.innerHTML = `
-                    <div class="cell-icon">${icons[index % icons.length]}</div>
-                    <div class="cell-title">${name}</div>
-                `;
+                cell.innerHTML = `<div class="cell-icon">${icons[index % icons.length]}</div><div class="cell-title">${name}</div>`;
                 grid.appendChild(cell);
             });
         }
 
-        // Инициализация при загрузке
+        // Инициализация
         window.onload = function() {
             currentLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(currentLang);
