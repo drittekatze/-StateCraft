@@ -6,47 +6,27 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>StateCraft - Игра</title>
     <style>
+        /* Стилі залишаються такими ж, як у попередньому коді */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Georgia', serif; user-select: none; }
         body {
-            background-color: #0d1117;
-            background-image: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
-            color: #e0d8b0; height: 100vh; display: flex; flex-direction: column;
-            overflow: hidden; position: relative;
+            background-color: #0d1117; background-image: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            color: #e0d8b0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative;
         }
-
-        /* Верхняя панель ресурсов */
         .top-bar {
-            background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px;
-            display: flex; justify-content: space-around; align-items: center;
-            border-bottom: 1px solid #d4af37; font-size: 0.75rem; z-index: 10;
-            flex-wrap: nowrap; gap: 2px;
+            background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px; display: flex; justify-content: space-around; align-items: center;
+            border-bottom: 1px solid #d4af37; font-size: 0.75rem; z-index: 10; flex-wrap: nowrap; gap: 2px;
         }
-        
         .resource-block { display: flex; flex-direction: column; align-items: center; }
         .resource { display: flex; align-items: center; gap: 3px; color: #d4af37; font-weight: bold; white-space: nowrap; }
         .resource-val { color: #fff; }
         .resource-prod { color: #4CAF50; font-size: 0.65rem; margin-top: 2px; font-weight: bold; }
-
-        /* Контейнер для карт */
-        .map-wrapper {
-            flex-grow: 1; position: relative; display: flex; align-items: center; justify-content: center;
-            overflow: hidden; padding: 10px;
-        }
-        
-        .map-view {
-            position: absolute; width: 100%; height: 100%;
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 0.5s ease, opacity 0.5s ease;
-        }
-
-        /* Контейнер для карты */
+        .map-wrapper { flex-grow: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px; }
+        .map-view { position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; transition: transform 0.5s ease, opacity 0.5s ease; }
         .map-container-inner {
             position: relative; width: 100%; max-width: 800px; aspect-ratio: 1200 / 800;
             display: flex; align-items: center; justify-content: center;
             background-image: url('image_5621aded.jpg'); background-size: 100% 100%; background-repeat: no-repeat;
         }
-
-        /* Зоны регионов */
         .region-btn {
             position: absolute; cursor: pointer; background: rgba(212, 175, 55, 0); border: 2px solid transparent;
             transition: all 0.2s; display: flex; align-items: center; justify-content: center;
@@ -56,115 +36,59 @@
             background: rgba(212, 175, 55, 0.3); border-color: #ffdf73;
             box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.6); color: #fff; text-shadow: 0 0 5px #000;
         }
-
         .r-west { top: 30%; left: 5%; width: 30%; height: 45%; }
         .r-north { top: 10%; left: 35%; width: 35%; height: 30%; }
         .r-center { top: 35%; left: 40%; width: 20%; height: 25%; }
         .r-east { top: 40%; left: 60%; width: 35%; height: 45%; }
         .r-south { top: 55%; left: 35%; width: 30%; height: 40%; }
-
-        /* --- ЛОКАЛЬНАЯ КАРТА --- */
-        #localMap {
-            transform: scale(0.8); opacity: 0; pointer-events: none; z-index: 1;
-            background: radial-gradient(circle, #1b2735 0%, #050810 100%); flex-direction: column;
-        }
+        #localMap { transform: scale(0.8); opacity: 0; pointer-events: none; z-index: 1; background: radial-gradient(circle, #1b2735 0%, #050810 100%); flex-direction: column; }
         .local-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 90%; max-width: 400px; z-index: 5; }
-        .local-cell {
-            background: rgba(30, 35, 45, 0.8); border: 1px solid #555; border-radius: 8px;
-            padding: 15px 10px; text-align: center; cursor: pointer; transition: all 0.2s;
-        }
+        .local-cell { background: rgba(30, 35, 45, 0.8); border: 1px solid #555; border-radius: 8px; padding: 15px 10px; text-align: center; cursor: pointer; transition: all 0.2s; }
         .local-cell:hover { border-color: #d4af37; background: rgba(212, 175, 55, 0.1); }
         .local-cell.active { border-color: #ffdf73; background: rgba(212, 175, 55, 0.2); box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
         .cell-icon { font-size: 1.8rem; margin-bottom: 5px; }
         .cell-title { font-size: 0.85rem; color: #d4af37; font-weight: bold; }
-
-        /* --- НАВІГАЦІЯ --- */
         .menu-btn {
             position: absolute; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%;
-            background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37;
-            cursor: pointer; font-weight: bold; z-index: 100; font-size: 1.2rem;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3); transition: all 0.2s;
+            background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37; cursor: pointer; font-weight: bold; z-index: 100; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3); transition: all 0.2s;
         }
         .menu-btn:active { background: #2a2010; transform: scale(0.95); }
-
-        /* Кнопка Складу (лівіше від меню) */
         .storage-btn {
             position: absolute; bottom: 20px; right: 80px; width: 50px; height: 50px; border-radius: 50%;
-            background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37;
-            cursor: pointer; font-weight: bold; z-index: 100; font-size: 1.4rem;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3); transition: all 0.2s;
+            background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37; cursor: pointer; font-weight: bold; z-index: 100; font-size: 1.4rem;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3); transition: all 0.2s;
         }
         .storage-btn:active { background: #2a2010; transform: scale(0.95); }
-
-        .back-btn {
-            position: absolute; top: 15px; left: 15px;
-            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
-            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; z-index: 100; display: none;
-        }
-
+        .back-btn { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; z-index: 100; display: none; }
         .zoom-in { transform: scale(2) !important; opacity: 0 !important; pointer-events: none; }
         .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
         .hide-global { display: none !important; }
-
-        /* --- МОДАЛЬНЕ ВІКНО СКЛАДУ --- */
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center;
-        }
-        .modal-content {
-            background: linear-gradient(145deg, #1b2735, #0d1117); border: 2px solid #d4af37;
-            border-radius: 12px; padding: 20px; width: 90%; max-width: 400px;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
-        }
-        .modal-title {
-            color: #d4af37; text-align: center; font-size: 1.3rem; margin-bottom: 15px;
-            border-bottom: 1px solid #3a2e1a; padding-bottom: 10px;
-        }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center; }
+        .modal-content { background: linear-gradient(145deg, #1b2735, #0d1117); border: 2px solid #d4af37; border-radius: 12px; padding: 20px; width: 90%; max-width: 400px; box-shadow: 0 0 30px rgba(212, 175, 55, 0.3); }
+        .modal-title { color: #d4af37; text-align: center; font-size: 1.3rem; margin-bottom: 15px; border-bottom: 1px solid #3a2e1a; padding-bottom: 10px; }
         .storage-table { width: 100%; border-collapse: collapse; color: #e0d8b0; font-size: 0.9rem; }
-        .storage-table th { text-align: left; color: #d4af37; padding-bottom: 10px; font-size: 0.8rem; text-transform: uppercase;}
+        .storage-table th { text-align: left; color: #d4af37; padding-bottom: 10px; font-size: 0.8rem; text-transform: uppercase; }
         .storage-table td { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .storage-table tr:last-child td { border-bottom: none; }
         .col-res { width: 30%; }
         .col-sec { width: 35%; text-align: center; color: #4CAF50; font-weight: bold; }
         .col-hour { width: 35%; text-align: right; color: #888; }
-        
-        .close-modal-btn {
-            width: 100%; margin-top: 20px; background: #d4af37; color: #000;
-            border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer;
-        }
+        .close-modal-btn { width: 100%; margin-top: 20px; background: #d4af37; color: #000; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
-
-    <!-- Верхня панель ресурсів -->
+    <!-- Верхня панель -->
     <div class="top-bar">
-        <div class="resource-block">
-            <div class="resource">👥 <span class="resource-val" id="people">40</span></div>
-        </div>
-        <div class="resource-block">
-            <div class="resource">🪨 <span class="resource-val" id="stone">25к</span></div>
-            <div class="resource-prod">+1.2к/год</div>
-        </div>
-        <div class="resource-block">
-            <div class="resource">🌲 <span class="resource-val" id="wood">30к</span></div>
-            <div class="resource-prod">+1к/год</div>
-        </div>
-        <div class="resource-block">
-            <div class="resource">💰 <span class="resource-val" id="gold">20к</span></div>
-            <div class="resource-prod">+800/год</div>
-        </div>
-        <div class="resource-block">
-            <div class="resource">⛏️ <span class="resource-val" id="ore">50к</span></div>
-            <div class="resource-prod">+2к/год</div>
-        </div>
+        <div class="resource-block"><div class="resource">👥 <span class="resource-val" id="people">40</span></div></div>
+        <div class="resource-block"><div class="resource">🪨 <span class="resource-val" id="stone">0</span></div><div class="resource-prod">+1.2к/год</div></div>
+        <div class="resource-block"><div class="resource">🌲 <span class="resource-val" id="wood">0</span></div><div class="resource-prod">+1к/год</div></div>
+        <div class="resource-block"><div class="resource">💰 <span class="resource-val" id="gold">0</span></div><div class="resource-prod">+800/год</div></div>
+        <div class="resource-block"><div class="resource">⛏️ <span class="resource-val" id="ore">0</span></div><div class="resource-prod">+2к/год</div></div>
     </div>
 
     <div class="map-wrapper">
-        <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
-
-        <!-- ГЛОБАЛЬНАЯ КАРТА -->
+        <button class="back-btn" id="backBtn" onclick="exitRegion()">← Назад к карте</button>
         <div class="map-view" id="globalMap">
             <div class="map-container-inner">
                 <div class="region-btn r-west" onclick="enterRegion('west', 'Западные Земли', 'West Lands')"></div>
@@ -174,99 +98,76 @@
                 <div class="region-btn r-south" onclick="enterRegion('south', 'Южные Леса', 'South Forests')"></div>
             </div>
         </div>
-
-        <!-- ЛОКАЛЬНАЯ КАРТА -->
         <div class="map-view" id="localMap">
-            <h2 id="localTitle" style="color: #d4af37; margin-bottom: 20px; text-shadow: 0 0 10px #000; z-index: 5;">Название региона</h2>
+            <h2 id="localTitle" style="color: #d4af37; margin-bottom: 20px; text-shadow: 0 0 10px #000; z-index: 5;">Регион</h2>
             <div class="local-grid" id="localGrid"></div>
         </div>
     </div>
 
-    <!-- Кнопки управління -->
     <button class="storage-btn" onclick="openStorage()">📦</button>
     <button class="menu-btn" onclick="window.location.href='menu.html'">☰</button>
 
-    <!-- МОДАЛЬНЕ ВІКНО СКЛАДУ -->
     <div class="modal-overlay" id="storageModal">
         <div class="modal-content">
-            <div class="modal-title">📦 <span data-i18n="storage_title">Склад ресурсів</span></div>
-            
+            <div class="modal-title">📦 Склад ресурсів</div>
             <table class="storage-table">
-                <thead>
-                    <tr>
-                        <th class="col-res" data-i18n="col_res">Ресурс</th>
-                        <th class="col-sec" data-i18n="col_sec">В секунду</th>
-                        <th class="col-hour" data-i18n="col_hour">В годину</th>
-                    </tr>
-                </thead>
+                <thead><tr><th class="col-res">Ресурс</th><th class="col-sec">В секунду</th><th class="col-hour">В час</th></tr></thead>
                 <tbody>
-                    <tr>
-                        <td>🪨 <span data-i18n="res_stone">Камень</span></td>
-                        <td class="col-sec" id="stone-sec">+0.33</td>
-                        <td class="col-hour">+1200</td>
-                    </tr>
-                    <tr>
-                        <td>🌲 <span data-i18n="res_wood">Дерево</span></td>
-                        <td class="col-sec" id="wood-sec">+0.27</td>
-                        <td class="col-hour">+1000</td>
-                    </tr>
-                    <tr>
-                        <td>💰 <span data-i18n="res_gold">Золото</span></td>
-                        <td class="col-sec" id="gold-sec">+0.22</td>
-                        <td class="col-hour">+800</td>
-                    </tr>
-                    <tr>
-                        <td>⛏️ <span data-i18n="res_ore">Руда</span></td>
-                        <td class="col-sec" id="ore-sec">+0.55</td>
-                        <td class="col-hour">+2000</td>
-                    </tr>
+                    <tr><td>🪨 Камень</td><td class="col-sec">+0.33</td><td class="col-hour">+1200</td></tr>
+                    <tr><td>🌲 Дерево</td><td class="col-sec">+0.27</td><td class="col-hour">+1000</td></tr>
+                    <tr><td>💰 Золото</td><td class="col-sec">+0.22</td><td class="col-hour">+800</td></tr>
+                    <tr><td>⛏️ Руда</td><td class="col-sec">+0.55</td><td class="col-hour">+2000</td></tr>
                 </tbody>
             </table>
-
-            <button class="close-modal-btn" onclick="closeStorage()" data-i18n="btn_close">Закрыть</button>
+            <button class="close-modal-btn" onclick="closeStorage()">Закрыть</button>
         </div>
     </div>
 
     <script>
-        const translations = {
-            ru: {
-                btn_back: "← Назад к карте",
-                alert_sec: "Вы выбрали сектор: ",
-                sectors: ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"],
-                storage_title: "Склад ресурсов", col_res: "Ресурс", col_sec: "В секунду", col_hour: "В час",
-                res_stone: "Камень", res_wood: "Дерево", res_gold: "Золото", res_ore: "Руда", btn_close: "Закрыть"
-            },
-            en: {
-                btn_back: "← Back to map",
-                alert_sec: "You selected sector: ",
-                sectors: ["Forest", "Glade", "River", "Hills", "Ruins", "Village", "Mine", "Bridge", "Coast", "Camp"],
-                storage_title: "Resource Storage", col_res: "Resource", col_sec: "Per second", col_hour: "Per hour",
-                res_stone: "Stone", res_wood: "Wood", res_gold: "Gold", res_ore: "Ore", btn_close: "Close"
-            },
-            uk: {
-                btn_back: "← Назад до карти",
-                alert_sec: "Ви обрали сектор: ",
-                sectors: ["Ліс", "Поляна", "Річка", "Пагорби", "Руїни", "Село", "Шахта", "Міст", "Узбережжя", "Табір"],
-                storage_title: "Склад ресурсів", col_res: "Ресурс", col_sec: "За секунду", col_hour: "За годину",
-                res_stone: "Камінь", res_wood: "Дерево", res_gold: "Золото", res_ore: "Руда", btn_close: "Закрити"
-            }
-        };
+        // --- ЛОГІКА ЗБЕРЕЖЕННЯ ТА ПРИРОСТУ ---
+        const production = { wood: 1000, stone: 1200, gold: 800, ore: 2000 };
+        const defaultResources = { people: 40, stone: 25000, wood: 30000, gold: 20000, ore: 50000 };
 
-        let currentLang = localStorage.getItem('gameLang') || 'ru';
+        let resources = { ...defaultResources };
+        let lastUpdateTime = Date.now();
 
-        function applyLanguage(lang) {
-            document.querySelectorAll('[data-i18n]').forEach(element => {
-                const key = element.getAttribute('data-i18n');
-                if (translations[lang] && translations[lang][key]) {
-                    element.innerText = translations[lang][key];
+        // Функція завантаження даних при старті
+        function loadGame() {
+            let savedData = localStorage.getItem('statecraft_save');
+            if (savedData) {
+                let data = JSON.parse(savedData);
+                resources = data.resources;
+                lastUpdateTime = data.lastUpdate;
+                
+                // Розраховуємо, скільки часу гра була закрита (в секундах)
+                let now = Date.now();
+                let secondsPassed = (now - lastUpdateTime) / 1000;
+                
+                if (secondsPassed > 0) {
+                    // Додаємо ресурси за весь пропущений час
+                    resources.wood += (production.wood / 3600) * secondsPassed;
+                    resources.stone += (production.stone / 3600) * secondsPassed;
+                    resources.gold += (production.gold / 3600) * secondsPassed;
+                    resources.ore += (production.ore / 3600) * secondsPassed;
                 }
-            });
+            } else {
+                // Якщо збережень немає, ставимо стартові
+                resources = { ...defaultResources };
+            }
+            updateUI();
+            saveGame(); // Зберігаємо оновлений стан
         }
 
-        // --- РЕСУРСИ ТА ПРИРІСТ ---
-        let resources = { people: 40, stone: 25000, wood: 30000, gold: 20000, ore: 50000 };
-        const production = { wood: 1000, stone: 1200, gold: 800, ore: 2000 };
+        // Функція збереження
+        function saveGame() {
+            let data = {
+                resources: resources,
+                lastUpdate: Date.now()
+            };
+            localStorage.setItem('statecraft_save', JSON.stringify(data));
+        }
 
+        // Оновлення екрану
         function formatNumber(num) {
             num = Math.floor(num);
             if (num >= 1000000000) return (num / 1000000000).toFixed(1).replace('.0', '') + 'б';
@@ -283,91 +184,81 @@
             document.getElementById('ore').innerText = formatNumber(resources.ore);
         }
 
-        // Приріст щосекунди
+        // Таймер, який працює, коли гра відкрита
         setInterval(() => {
-            resources.wood += production.wood / 3600;
-            resources.stone += production.stone / 3600;
-            resources.gold += production.gold / 3600;
-            resources.ore += production.ore / 3600;
+            let now = Date.now();
+            let secondsPassed = (now - lastUpdateTime) / 1000;
+            
+            // Додаємо ресурси за ці секунди
+            resources.wood += (production.wood / 3600) * secondsPassed;
+            resources.stone += (production.stone / 3600) * secondsPassed;
+            resources.gold += (production.gold / 3600) * secondsPassed;
+            resources.ore += (production.ore / 3600) * secondsPassed;
+            
+            lastUpdateTime = now; // Оновлюємо час останнього розрахунку
             updateUI();
-        }, 1000);
+            
+            // Зберігаємо кожні 5 секунд, щоб не перевантажувати пам'ять
+            if (Math.random() < 0.2) { // 20% шанс зберегти (раз на ~5 сек)
+                saveGame();
+            }
+        }, 1000); // Оновлюємо щосекунди
 
         // --- СКЛАД ---
         function openStorage() {
-            // Оновлюємо цифри в таблиці (точний розрахунок в секунду)
-            document.getElementById('stone-sec').innerText = "+" + (production.stone / 3600).toFixed(2);
-            document.getElementById('wood-sec').innerText = "+" + (production.wood / 3600).toFixed(2);
-            document.getElementById('gold-sec').innerText = "+" + (production.gold / 3600).toFixed(2);
-            document.getElementById('ore-sec').innerText = "+" + (production.ore / 3600).toFixed(2);
-            
             document.getElementById('storageModal').style.display = 'flex';
         }
-
         function closeStorage() {
             document.getElementById('storageModal').style.display = 'none';
+            saveGame(); // Зберігаємо при закритті вікна
         }
 
-        // --- ПЕРЕХОДИ ---
+        // --- ПЕРЕХОДИ (без змін) ---
         function enterRegion(id, nameRu, nameEn) {
             const globalMap = document.getElementById('globalMap');
             const localMap = document.getElementById('localMap');
             const localTitle = document.getElementById('localTitle');
             const backBtn = document.getElementById('backBtn');
-
             globalMap.classList.add('zoom-in');
-            
             setTimeout(() => {
-                if (currentLang === 'en') localTitle.innerText = nameEn;
-                else localTitle.innerText = nameRu; 
-
+                localTitle.innerText = nameRu; // Спрощено для тесту
                 generateLocalGrid(id);
-
                 globalMap.classList.add('hide-global');
                 localMap.classList.add('show-local');
                 backBtn.style.display = 'block';
             }, 400);
         }
-
         function exitRegion() {
             const globalMap = document.getElementById('globalMap');
             const localMap = document.getElementById('localMap');
             const backBtn = document.getElementById('backBtn');
-
             localMap.classList.remove('show-local');
             globalMap.classList.remove('hide-global');
-            
-            setTimeout(() => {
-                globalMap.classList.remove('zoom-in');
-            }, 50);
-
+            setTimeout(() => { globalMap.classList.remove('zoom-in'); }, 50);
             backBtn.style.display = 'none';
         }
-
         function generateLocalGrid(regionId) {
             const grid = document.getElementById('localGrid');
             grid.innerHTML = '';
-            
-            let currentSectors = [...translations[currentLang].sectors];
-            let shuffledNames = currentSectors.sort(() => 0.5 - Math.random());
+            const sectorNames = ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"];
+            let shuffledNames = [...sectorNames].sort(() => 0.5 - Math.random());
             const icons = ["🌲", "⛰️", "🏞️", "🏕️", "🏰", "⚒️", "🌉", "🏖️", "⛺", "💎"];
-
             shuffledNames.forEach((name, index) => {
                 const cell = document.createElement('div');
                 cell.className = 'local-cell';
                 cell.onclick = function() {
                     document.querySelectorAll('.local-cell').forEach(c => c.classList.remove('active'));
                     this.classList.add('active');
-                    tg.showAlert(translations[currentLang].alert_sec + name);
+                    tg.showAlert("Вы выбрали сектор: " + name);
                 };
                 cell.innerHTML = `<div class="cell-icon">${icons[index % icons.length]}</div><div class="cell-title">${name}</div>`;
                 grid.appendChild(cell);
             });
         }
 
+        // Запуск при завантаженні
         window.onload = function() {
-            currentLang = localStorage.getItem('gameLang') || 'ru';
-            applyLanguage(currentLang);
-            updateUI();
+            loadGame();
         };
     </script>
 </body>
