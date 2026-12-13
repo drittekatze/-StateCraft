@@ -49,7 +49,7 @@
             position: absolute;
             width: 2000px; 
             height: 2000px; 
-            background-color: #2a3b2a; /* Темно-зелений фон (трава) */
+            background-color: #2a3b2a; /* Темно-зелений фон */
             background-image: 
                 radial-gradient(circle at 20% 30%, rgba(76, 175, 80, 0.1) 0%, transparent 40%),
                 radial-gradient(circle at 80% 70%, rgba(76, 175, 80, 0.1) 0%, transparent 40%);
@@ -65,12 +65,16 @@
         }
         .building:active { transform: scale(0.95); }
         
+        /* Картинка будівлі */
         .building-img {
             width: 250px; 
             height: auto;
-            filter: drop-shadow(0 20px 20px rgba(0,0,0,0.7));
+            /* ТРЮК: Робимо білий фон прозорим */
+            mix-blend-mode: multiply; 
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5));
         }
         
+        /* Назва під будівлею */
         .building-name {
             margin-top: -20px; 
             font-size: 1rem; color: #fff; font-weight: bold; 
@@ -86,7 +90,7 @@
         #b-barracks { left: 350px; top: 1200px; }
         #b-farm { left: 1300px; top: 1200px; }
 
-        /* --- МОДАЛЬНЕ ВІКНО --- */
+        /* Модальне вікно */
         .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center;
@@ -95,25 +99,11 @@
             background: linear-gradient(145deg, #1b2735, #0d1117); border: 2px solid #d4af37;
             border-radius: 12px; padding: 25px; width: 85%; max-width: 350px; text-align: center;
         }
-        .modal-content h3 { color: #d4af37; margin-bottom: 10px; font-size: 1.4rem; }
-        .modal-content p { color: #ccc; margin-bottom: 15px; font-size: 0.9rem; }
-        
-        .level-info {
-            background: rgba(0,0,0,0.4); border: 1px solid #3a2e1a; border-radius: 8px;
-            padding: 10px; margin-bottom: 15px; color: #ffdf73; font-weight: bold;
-        }
-
-        .upgrade-btn {
-            width: 100%; padding: 12px; background: linear-gradient(to bottom, #2a2010, #0d0904);
-            border: 1px solid #d4af37; color: #ffdf73; border-radius: 8px; font-weight: bold;
-            font-size: 1rem; cursor: pointer; margin-bottom: 10px;
-        }
-        .upgrade-btn:active { background: #4a3a1c; }
-
+        .modal-content h3 { color: #d4af37; margin-bottom: 15px; }
+        .modal-content p { color: #ccc; margin-bottom: 20px; font-size: 0.9rem; }
         .close-btn {
-            width: 100%; padding: 10px; background: transparent;
-            border: 1px solid #888; color: #888; border-radius: 8px; font-weight: bold;
-            cursor: pointer;
+            width: 100%; padding: 10px; background: #d4af37; color: #000;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
         }
     </style>
 </head>
@@ -121,47 +111,45 @@
 
     <!-- Панель ресурсів -->
     <div class="top-bar">
-        <div class="resource-block"><div class="resource">👥 <span class="resource-val" id="people">40</span></div></div>
-        <div class="resource-block"><div class="resource">🪨 <span class="resource-val" id="stone">25к</span></div></div>
-        <div class="resource-block"><div class="resource">🌲 <span class="resource-val" id="wood">30к</span></div></div>
-        <div class="resource-block"><div class="resource">💰 <span class="resource-val" id="gold">20к</span></div></div>
-        <div class="resource-block"><div class="resource">⛏️ <span class="resource-val" id="ore">50к</span></div></div>
+        <div class="resource-block"><div class="resource">👥 <span class="resource-val">40</span></div></div>
+        <div class="resource-block"><div class="resource">🪨 <span class="resource-val">25к</span></div></div>
+        <div class="resource-block"><div class="resource">🌲 <span class="resource-val">30к</span></div></div>
+        <div class="resource-block"><div class="resource">💰 <span class="resource-val">20к</span></div></div>
+        <div class="resource-block"><div class="resource">⛏️ <span class="resource-val">50к</span></div></div>
     </div>
 
-    <!-- Кнопки навігації -->
     <button class="nav-btn" onclick="window.location.href='main.html'">← Карта</button>
-    <button class="menu-btn" onclick="window.location.href='menu.html'">☰</button>
 
     <!-- Ігровий світ -->
     <div class="world-container" id="worldContainer">
         <div class="world-map" id="worldMap">
             
-            <!-- Замок (Ратуша) -->
-            <div class="building" id="b-castle" onclick="openBuildingModal('Ратуша', 'Головна будівля вашого королівства.', 1)">
+            <!-- Головний Замок -->
+            <div class="building" id="b-castle" onclick="showBuildingInfo('Ратуша', 'Головна будівля вашого королівства.')">
                 <img src="castle.png" alt="Castle" class="building-img" style="width: 350px;">
                 <div class="building-name">Ваш Замок</div>
             </div>
 
             <!-- Шахта -->
-            <div class="building" id="b-mine" onclick="openBuildingModal('Шахта', 'Добуває камінь та руду для вашого королівства.', 1)">
+            <div class="building" id="b-mine" onclick="showBuildingInfo('Шахта', 'Добуває камінь та руду.')">
                 <img src="mine.png" alt="Mine" class="building-img">
                 <div class="building-name">Шахта</div>
             </div>
 
             <!-- Лісопилка -->
-            <div class="building" id="b-sawmill" onclick="openBuildingModal('Лісопилка', 'Забезпечує деревину для будівництва.', 1)">
+            <div class="building" id="b-sawmill" onclick="showBuildingInfo('Лісопилка', 'Забезпечує деревину.')">
                 <img src="sawmill.png" alt="Sawmill" class="building-img">
                 <div class="building-name">Лісопилка</div>
             </div>
 
             <!-- Казарма -->
-            <div class="building" id="b-barracks" onclick="openBuildingModal('Казарма', 'Тут тренуються ваші війська.', 1)">
+            <div class="building" id="b-barracks" onclick="showBuildingInfo('Казарма', 'Тренування військ.')">
                 <img src="barracks.png" alt="Barracks" class="building-img">
                 <div class="building-name">Казарма</div>
             </div>
 
             <!-- Ферма -->
-            <div class="building" id="b-farm" onclick="openBuildingModal('Ферма', 'Виробляє їжу для ваших людей.', 1)">
+            <div class="building" id="b-farm" onclick="showBuildingInfo('Ферма', 'Виробляє їжу.')">
                 <img src="farm.png" alt="Farm" class="building-img">
                 <div class="building-name">Ферма</div>
             </div>
@@ -169,16 +157,14 @@
         </div>
     </div>
 
+    <button class="menu-btn" onclick="window.location.href='menu.html'">☰</button>
+
     <!-- Модальне вікно -->
-    <div class="modal-overlay" id="buildingModal">
+    <div class="modal-overlay" id="infoModal">
         <div class="modal-content">
             <h3 id="modalTitle">Будівля</h3>
             <p id="modalDesc">Опис...</p>
-            
-            <div class="level-info" id="modalLevel">Рівень: 1</div>
-            
-            <button class="upgrade-btn" onclick="upgradeBuilding()">Покращити (Незабаром)</button>
-            <button class="close-btn" onclick="closeBuildingModal()">Закрити</button>
+            <button class="close-btn" onclick="closeModal()">Закрити</button>
         </div>
     </div>
 
@@ -242,31 +228,17 @@
         }
 
         // --- ЛОГІКА БУДІВЕЛЬ ---
-        let currentBuildingName = "";
-
-        function openBuildingModal(name, desc, level) {
-            if (isDragging) return; // Якщо це був свайп — не відкриваємо вікно
+        function showBuildingInfo(name, desc) {
+            if (isDragging) return; // Забороняємо відкриття вікна, якщо це був свайп
             
-            currentBuildingName = name;
             document.getElementById('modalTitle').innerText = name;
             document.getElementById('modalDesc').innerText = desc;
-            document.getElementById('modalLevel').innerText = `Рівень: ${level}`;
-            document.getElementById('buildingModal').style.display = 'flex';
+            document.getElementById('infoModal').style.display = 'flex';
         }
 
-        function closeBuildingModal() {
-            document.getElementById('buildingModal').style.display = 'none';
-        }
-
-        // --- ЛОГІКА ПОКРАЩЕННЯ ---
-        function upgradeBuilding() {
-            // Поки що просто показуємо повідомлення
-            if (window.Telegram?.WebApp) {
-                tg.showAlert(`Ви намагаєтесь покращити ${currentBuildingName}. Ця функція з'явиться незабаром!`);
-            } else {
-                alert(`Покращення ${currentBuildingName} незабаром!`);
-            }
+        function closeModal() {
+            document.getElementById('infoModal').style.display = 'none';
         }
     </script>
 </body>
-                                                              </html>
+</html>
