@@ -34,19 +34,19 @@
             transition: transform 0.5s ease, opacity 0.5s ease;
         }
 
-        /* Контейнер для карты: задаем жесткие пропорции */
+        /* Контейнер для карты */
         .map-container-inner {
             position: relative;
             width: 100%; 
             max-width: 800px;
-            aspect-ratio: 1200 / 800; /* Пропорции вашей карты */
+            aspect-ratio: 1200 / 800; /* Пропорции картинки */
             display: flex; align-items: center; justify-content: center;
             background-image: url('image_5621aded.jpg');
-            background-size: 100% 100%; /* Картинка заполняет весь контейнер */
+            background-size: 100% 100%;
             background-repeat: no-repeat;
         }
 
-        /* Невидимые зоны регионов (в процентах от картинки) */
+        /* Зоны регионов */
         .region-btn {
             position: absolute;
             cursor: pointer;
@@ -55,8 +55,6 @@
             transition: all 0.2s;
             display: flex; align-items: center; justify-content: center;
             color: transparent; font-weight: bold; text-transform: uppercase; font-size: 0.7rem;
-            /* Обрезаем по форме карты, чтобы не было прямоугольников */
-            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
         }
 
         .region-btn:hover, .region-btn:active {
@@ -67,7 +65,7 @@
             text-shadow: 0 0 5px #000;
         }
 
-        /* Расставляем кнопки по координатам (подобраны под пропорции) */
+        /* Координаты регионов */
         .r-west { top: 30%; left: 5%; width: 30%; height: 45%; }
         .r-north { top: 10%; left: 35%; width: 35%; height: 30%; }
         .r-center { top: 35%; left: 40%; width: 20%; height: 25%; }
@@ -115,10 +113,10 @@
             cursor: pointer;
         }
 
-        /* Анимации */
-        .zoom-in { transform: scale(2.5) !important; opacity: 0 !important; filter: blur(5px); }
+        /* Классы для анимации */
+        .zoom-in { transform: scale(2) !important; opacity: 0 !important; pointer-events: none; }
         .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
-        .hide-global { opacity: 0 !important; pointer-events: none !important; }
+        .hide-global { display: none !important; }
     </style>
 </head>
 <body>
@@ -134,20 +132,19 @@
         
         <!-- ГЛОБАЛЬНАЯ КАРТА -->
         <div class="map-view" id="globalMap">
-            <!-- Внутренний контейнер с картой и кнопками -->
             <div class="map-container-inner">
-                <!-- Невидимые кнопки -->
-                <div class="region-btn r-west" onclick="enterRegion('west', 'Западные Земли')"></div>
-                <div class="region-btn r-north" onclick="enterRegion('north', 'Северные Горы')"></div>
-                <div class="region-btn r-center" onclick="enterRegion('center', 'Центральный Замок')"></div>
-                <div class="region-btn r-east" onclick="enterRegion('east', 'Восточные Земли')"></div>
-                <div class="region-btn r-south" onclick="enterRegion('south', 'Южные Леса')"></div>
+                <!-- Регионы -->
+                <div class="region-btn r-west" onclick="enterRegion('west', 'Западные Земли', 'West Lands')"></div>
+                <div class="region-btn r-north" onclick="enterRegion('north', 'Северные Горы', 'North Mountains')"></div>
+                <div class="region-btn r-center" onclick="enterRegion('center', 'Центральный Замок', 'Central Castle')"></div>
+                <div class="region-btn r-east" onclick="enterRegion('east', 'Восточные Земли', 'East Lands')"></div>
+                <div class="region-btn r-south" onclick="enterRegion('south', 'Южные Леса', 'South Forests')"></div>
             </div>
         </div>
 
         <!-- ЛОКАЛЬНАЯ КАРТА -->
         <div class="map-view" id="localMap">
-            <button class="back-btn" id="backBtn" onclick="exitRegion()">← Назад к карте</button>
+            <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
             <h2 id="localTitle" style="color: #d4af37; margin-bottom: 20px; text-shadow: 0 0 10px #000; z-index: 5;">Название региона</h2>
             
             <div class="local-grid" id="localGrid">
@@ -158,11 +155,51 @@
     </div>
 
     <div class="bottom-bar">
-        <button class="action-btn" onclick="gatherResources()">Собирать</button>
-        <button class="action-btn" onclick="upgrade()">Улучшить</button>
+        <button class="action-btn" onclick="gatherResources()" data-i18n="btn_collect">Собирать</button>
+        <button class="action-btn" onclick="upgrade()" data-i18n="btn_upgrade">Улучшить</button>
     </div>
 
     <script>
+        // --- СЛОВАРИ ПЕРЕВОДОВ ---
+        const translations = {
+            ru: {
+                btn_back: "← Назад к карте",
+                btn_collect: "Собирать",
+                btn_upgrade: "Улучшить",
+                alert_sec: "Вы выбрали сектор: "
+            },
+            en: {
+                btn_back: "← Back to map",
+                btn_collect: "Collect",
+                btn_upgrade: "Upgrade",
+                alert_sec: "You selected sector: "
+            },
+            uk: {
+                btn_back: "← Назад до карти",
+                btn_collect: "Збирати",
+                btn_upgrade: "Покращити",
+                alert_sec: "Ви обрали сектор: "
+            }
+        };
+
+        let currentLang = localStorage.getItem('gameLang') || 'ru';
+
+        // Применение языка
+        function applyLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.innerText = translations[lang][key];
+                }
+            });
+            // Обновляем заголовок региона (если он открыт)
+            const currentTitle = document.getElementById('localTitle').innerText;
+            if (currentTitle && document.getElementById('localMap').classList.contains('show-local')) {
+                // (Логика обновления названия региона при смене языка, если нужно)
+            }
+        }
+
+        // --- ЛОГИКА РЕСУРСОВ ---
         let resources = { gold: 100, wood: 50, stone: 20, people: 10 };
         function updateUI() {
             document.getElementById('gold').innerText = resources.gold;
@@ -177,29 +214,33 @@
             updateUI();
         }
 
-        function enterRegion(regionId, regionName) {
+        // --- ЛОГИКА ПЕРЕХОДОВ ---
+        let activeRegionData = null; // Храним данные о текущем регионе
+
+        function enterRegion(id, nameRu, nameEn) {
+            activeRegionData = { id, nameRu, nameEn };
+            
             const globalMap = document.getElementById('globalMap');
             const localMap = document.getElementById('localMap');
             const localTitle = document.getElementById('localTitle');
             const backBtn = document.getElementById('backBtn');
 
-            globalMap.style.transform = 'scale(2)';
-            globalMap.style.opacity = '0';
+            // Анимация зума
+            globalMap.classList.add('zoom-in');
             
             setTimeout(() => {
-                localTitle.innerText = regionName;
-                generateLocalGrid(regionId);
+                // Устанавливаем название в зависимости от языка
+                if (currentLang === 'en') localTitle.innerText = nameEn;
+                else if (currentLang === 'uk') localTitle.innerText = nameRu; // Заглушка, можно добавить укр. названия
+                else localTitle.innerText = nameRu;
 
-                globalMap.style.display = 'none';
-                localMap.style.display = 'flex';
-                
-                setTimeout(() => {
-                    localMap.style.transform = 'scale(1)';
-                    localMap.style.opacity = '1';
-                }, 50);
+                generateLocalGrid(id);
 
+                // Скрываем глобальную и показываем локальную
+                globalMap.classList.add('hide-global');
+                localMap.classList.add('show-local');
                 backBtn.style.display = 'block';
-            }, 400);
+            }, 500);
         }
 
         function exitRegion() {
@@ -207,37 +248,47 @@
             const localMap = document.getElementById('localMap');
             const backBtn = document.getElementById('backBtn');
 
-            localMap.style.transform = 'scale(0.8)';
-            localMap.style.opacity = '0';
-            
-            setTimeout(() => {
-                localMap.style.display = 'none';
-                globalMap.style.display = 'flex';
-                globalMap.style.transform = 'scale(1)';
-                globalMap.style.opacity = '1';
-                backBtn.style.display = 'none';
-            }, 300);
+            // Скрываем локальную, возвращаем глобальную
+            localMap.classList.remove('show-local');
+            globalMap.classList.remove('hide-global');
+            globalMap.classList.remove('zoom-in');
+            backBtn.style.display = 'none';
         }
 
+        // --- ЛОКАЛЬНАЯ СЕТКА СЕКТОРОВ ---
         const sectorNames = ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"];
         function generateLocalGrid(regionId) {
             const grid = document.getElementById('localGrid');
             grid.innerHTML = '';
+            
+            // Перемешиваем и берем 10
             let shuffledNames = [...sectorNames].sort(() => 0.5 - Math.random()).slice(0, 10);
             const icons = ["🌲", "⛰️", "🏞️", "🏕️", "🏰", "⚒️", "🌉", "🏖️", "⛺", "💎"];
 
             shuffledNames.forEach((name, index) => {
                 const cell = document.createElement('div');
                 cell.className = 'local-cell';
+                
                 cell.onclick = function() {
                     document.querySelectorAll('.local-cell').forEach(c => c.classList.remove('active'));
                     this.classList.add('active');
-                    alert(`Вы выбрали сектор: ${name}.`);
+                    alert(translations[currentLang].alert_sec + name);
                 };
-                cell.innerHTML = `<div class="cell-icon">${icons[index % icons.length]}</div><div class="cell-title">${name}</div>`;
+                
+                cell.innerHTML = `
+                    <div class="cell-icon">${icons[index % icons.length]}</div>
+                    <div class="cell-title">${name}</div>
+                `;
                 grid.appendChild(cell);
             });
         }
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            currentLang = localStorage.getItem('gameLang') || 'ru';
+            applyLanguage(currentLang);
+            updateUI();
+        };
     </script>
 </body>
 </html>
