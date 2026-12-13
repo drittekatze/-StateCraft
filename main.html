@@ -211,19 +211,14 @@
         function enterServer() {
             const regionData = regionTranslations[currentLang][selectedRegionId];
             
+            // Зберігаємо вибір сервера
             localStorage.setItem('currentServer', regionData.server);
             localStorage.setItem('currentRegion', selectedRegionId);
             
             closeServerModal();
             
-            if (window.Telegram?.WebApp) {
-                tg.showAlert(`${currentLang === 'en' ? 'Welcome to' : 'Ласкаво просимо на'} ${regionData.server}!`);
-            } else {
-                alert(`Ви увійшли на ${regionData.server}!`);
-            }
-            
-            // Тут в майбутньому буде перехід на екран гри
-            // window.location.href = 'game.html'; 
+            // ПЕРЕХІД НА ЕКРАН ГРИ (ЗАМОК)
+            window.location.href = 'game.html'; 
         }
 
         // Переклади для кнопок модального вікна
