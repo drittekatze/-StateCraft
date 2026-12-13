@@ -16,10 +16,10 @@
 
         /* Верхняя панель ресурсов */
         .top-bar {
-            background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px;
+            background-color: rgba(0, 0, 0, 0.85); padding: 10px 5px;
             display: flex; justify-content: space-around; align-items: center;
-            border-bottom: 1px solid #d4af37; font-size: 0.8rem; z-index: 10;
-            flex-wrap: nowrap; gap: 5px;
+            border-bottom: 1px solid #d4af37; font-size: 0.85rem; z-index: 10;
+            flex-wrap: nowrap; gap: 2px;
         }
         .resource { 
             display: flex; align-items: center; gap: 3px; 
@@ -102,15 +102,26 @@
 
         /* --- НАВИГАЦИЯ --- */
         
-        /* Кнопка МЕНЮ (всегда на экране) */
+        /* Кнопка МЕНЮ (в правом нижнем углу) */
         .menu-btn {
-            position: absolute; top: 15px; right: 15px;
-            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
-            padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;
-            z-index: 100; font-size: 1rem;
-            display: flex; align-items: center; gap: 5px;
+            position: absolute; 
+            bottom: 20px; 
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.85); 
+            border: 2px solid #d4af37; 
+            color: #d4af37;
+            cursor: pointer; 
+            font-weight: bold;
+            z-index: 100; 
+            font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.2s;
         }
-        .menu-btn:active { background: #2a2010; }
+        .menu-btn:active { background: #2a2010; transform: scale(0.95); }
 
         /* Кнопка НАЗАД (появляется только в локальном регионе) */
         .back-btn {
@@ -127,9 +138,6 @@
     </style>
 </head>
 <body>
-
-    <!-- Кнопка Меню (всегда сверху) -->
-    <button class="menu-btn" onclick="window.location.href='menu.html'">☰ <span data-i18n="btn_menu">Меню</span></button>
 
     <!-- Верхняя панель ресурсов -->
     <div class="top-bar">
@@ -167,23 +175,23 @@
 
     </div>
 
+    <!-- Кнопка Меню (круглая) -->
+    <button class="menu-btn" onclick="window.location.href='menu.html'" title="Меню">☰</button>
+
     <script>
         // --- СЛОВАРИ ПЕРЕВОДОВ ---
         const translations = {
             ru: {
-                btn_menu: "Меню",
                 btn_back: "← Назад к карте",
                 alert_sec: "Вы выбрали сектор: ",
                 sectors: ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"]
             },
             en: {
-                btn_menu: "Menu",
                 btn_back: "← Back to map",
                 alert_sec: "You selected sector: ",
                 sectors: ["Forest", "Glade", "River", "Hills", "Ruins", "Village", "Mine", "Bridge", "Coast", "Camp"]
             },
             uk: {
-                btn_menu: "Меню",
                 btn_back: "← Назад до карти",
                 alert_sec: "Ви обрали сектор: ",
                 sectors: ["Ліс", "Поляна", "Річка", "Пагорби", "Руїни", "Село", "Шахта", "Міст", "Узбережжя", "Табір"]
