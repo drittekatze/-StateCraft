@@ -15,6 +15,7 @@
         .header { width: 100%; max-width: 400px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
         .back-btn { background: none; border: none; color: #d4af37; font-size: 1.5rem; cursor: pointer; padding: 5px;}
         .title { font-size: 1.5rem; color: #d4af37; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); letter-spacing: 2px;}
+        
         .profile-card {
             background: linear-gradient(145deg, rgba(30, 35, 45, 0.95), rgba(10, 15, 20, 0.98));
             border: 1px solid #d4af37; border-radius: 12px; width: 100%; max-width: 400px; padding: 30px 20px;
@@ -24,15 +25,13 @@
         .profile-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
         .profile-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
         
-        /* Аватарка с заглушкой */
+        /* Аватарка та заглушка */
         .avatar-frame-wrapper {
             position: relative; width: 120px; height: 120px; margin: 0 auto 15px auto; padding: 5px; border-radius: 50%;
             background: conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37); box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
             display: flex; align-items: center; justify-content: center;
         }
         .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid #0d1117; background-color: #1b2735; }
-        
-        /* Если нет аватарки, показываем букву */
         .avatar-placeholder {
             display: flex; width: 100%; height: 100%; border-radius: 50%;
             background-color: #2a2010; color: #d4af37; font-size: 3rem; font-weight: bold;
@@ -52,11 +51,18 @@
         .stat-value { font-size: 1.2rem; color: #ffdf73; font-weight: bold; }
         .stat-label { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 3px; letter-spacing: 0.5px;}
         
-        .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;}
         .donate-label { font-size: 0.9rem; color: #d4af37; display: flex; align-items: center; gap: 8px;}
         .donate-value { font-size: 1.2rem; color: #fff; font-weight: bold; }
-        
-        .error-msg { color: #ff5555; margin-top: 20px; font-size: 0.9rem; text-align: center; }
+
+        /* Кнопка збереження на сервер */
+        .save-server-btn {
+            display: none; /* Показуємо тільки в Telegram */
+            width: 100%; padding: 12px; background: #2a2010; border: 1px solid #d4af37; color: #ffdf73;
+            border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .save-server-btn:active { background: #4a3a1c; transform: scale(0.98); }
     </style>
 </head>
 <body>
@@ -68,24 +74,24 @@
     </div>
 
     <div class="profile-card">
-        
-        <!-- Контейнер для аватарки -->
+        <!-- Аватарка -->
         <div class="avatar-frame-wrapper" id="avatarFrame">
-            <!-- Сюда будет вставлена либо картинка, либо буква -->
             <img id="ava" class="avatar" style="display: none;">
             <div id="ava-placeholder" class="avatar-placeholder">?</div>
         </div>
         
-        <!-- Имя и титул -->
+        <!-- Ім'я -->
         <div class="player-name" id="name">Загрузка...</div>
         <div class="player-title" data-i18n="lord_title">Начинающий Лорд</div>
         
+        <!-- Альянс -->
         <div class="alliance-badge">
             🛡️ <span data-i18n="alliance">Альянс:</span> <span style="color:#fff; font-weight:bold;" data-i18n="no_alliance">Нет</span>
         </div>
 
         <div class="divider"></div>
 
+        <!-- Статистика -->
         <div class="stats-grid">
             <div class="stat-box"><div class="stat-icon">⚔️</div><div class="stat-value">0</div><div class="stat-label" data-i18n="victories">Победы</div></div>
             <div class="stat-box"><div class="stat-icon">🛡️</div><div class="stat-value">0</div><div class="stat-label" data-i18n="defense">Защита</div></div>
@@ -94,53 +100,99 @@
 
         <div class="divider"></div>
 
+        <!-- Донат -->
         <div class="donate-block">
             <div class="donate-label">💎 <span data-i18n="donate_bought">Куплено доната:</span></div>
             <div class="donate-value">0</div>
         </div>
 
-        <!-- Сообщение об ошибке, если открыто не в Telegram -->
-        <div id="error-msg" class="error-msg" style="display: none;" data-i18n="open_in_tg">Откройте приложение через бота в Telegram</div>
+        <!-- Кнопка збереження на сервер (з'явиться тільки в Telegram) -->
+        <button id="saveServerBtn" class="save-server-btn" onclick="saveProfileToServer()">
+            📤 <span data-i18n="save_to_server">Сохранить на сервер</span>
+        </button>
     </div>
 
     <script>
-        // 1. Инициализация Telegram
         const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
 
-        // 2. Получение данных пользователя
         const user = tg.initDataUnsafe?.user;
 
-        if (user) {
-            // Если данные есть — показываем имя
-            document.getElementById('name').innerText = user.first_name + (user.last_name ? ' ' + user.last_name : '');
-            
-            // Обработка аватарки
-            if (user.photo_url) {
-                const avaImg = document.getElementById('ava');
-                avaImg.src = user.photo_url;
-                avaImg.style.display = 'block';
-                document.getElementById('ava-placeholder').style.display = 'none';
-            } else {
-                // Если фото нет — показываем первую букву имени
-                document.getElementById('ava-placeholder').innerText = user.first_name.charAt(0).toUpperCase();
-            }
+        // ЛОГІКА ОТРИМАННЯ ДАНИХ ГРАВЦЯ
+        let playerName = "";
+        let playerAvatar = "";
+
+        if (user && user.first_name) {
+            playerName = user.first_name + (user.last_name ? ' ' + user.last_name : '');
+            if (user.photo_url) playerAvatar = user.photo_url;
         } else {
-            // Если открыто в браузере (не в Telegram)
-            document.getElementById('name').innerText = "Неизвестный Лорд";
-            document.getElementById('ava-placeholder').innerText = "?";
-            document.getElementById('error-msg').style.display = 'block';
+            // План Б: якщо Telegram не передав дані
+            let savedName = localStorage.getItem('fallbackName');
+            if (!savedName) {
+                let randomId = Math.floor(1000 + Math.random() * 9000);
+                savedName = "Лорд " + randomId;
+                localStorage.setItem('fallbackName', savedName);
+            }
+            playerName = savedName;
         }
 
-        // 3. Переводы (для заголовков и кнопок)
+        // Відображення імені
+        document.getElementById('name').innerText = playerName;
+
+        // Відображення аватарки або літери
+        if (playerAvatar) {
+            const avaImg = document.getElementById('ava');
+            avaImg.src = playerAvatar;
+            avaImg.style.display = 'block';
+            document.getElementById('ava-placeholder').style.display = 'none';
+        } else {
+            document.getElementById('ava-placeholder').innerText = playerName.charAt(0).toUpperCase();
+        }
+
+        // --- ЛОГІКА ЗБЕРЕЖЕННЯ НА СЕРВЕР ---
+        window.addEventListener('load', function() {
+            // Показуємо кнопку тільки якщо ми в Telegram і Serverless доступний
+            if (window.Telegram?.WebApp?.Serverless?.call) {
+                document.getElementById('saveServerBtn').style.display = 'block';
+            }
+        });
+
+        function saveProfileToServer() {
+            // Тестові дані для відправки (пізніше замінимо на реальні змінні)
+            let testData = {
+                level: 1,
+                victories: 0,
+                defense: 0,
+                donate: 0
+            };
+
+            tg.showAlert('Відправка даних на сервер...');
+
+            // Виклик ендпоінту saveScore
+            window.Telegram.WebApp.Serverless.call('saveScore', { 
+                score: testData.level, // Передаємо рівень як "очки"
+                data: testData         // Передаємо всю статистику
+            }, (error, result) => {
+                
+                if (error) {
+                    console.error('Помилка сервера:', error);
+                    tg.showAlert('Помилка: ' + (error.message || 'Не вдалося зберегти'));
+                    return;
+                }
+                
+                console.log('Успіх:', result);
+                tg.showAlert(result.message || 'Дані успішно збережено!');
+            });
+        }
+
+        // --- ПЕРЕКЛАДИ ---
         const translations = {
-            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", open_in_tg: "Откройте приложение через бота в Telegram" },
-            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", open_in_tg: "Open the app via bot in Telegram" },
-            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", open_in_tg: "Відкрийте додаток через бота в Telegram" }
+            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", save_to_server: "Сохранить на сервер" },
+            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", save_to_server: "Save to server" },
+            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", save_to_server: "Зберегти на сервер" }
         };
 
-        // Применение языка (по аналогии с другими файлами)
         window.addEventListener('load', function() {
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(savedLang);
