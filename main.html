@@ -100,7 +100,19 @@
         .cell-icon { font-size: 1.8rem; margin-bottom: 5px; }
         .cell-title { font-size: 0.85rem; color: #d4af37; font-weight: bold; }
 
-        /* Кнопка НАЗАД */
+        /* --- НАВИГАЦИЯ --- */
+        
+        /* Кнопка МЕНЮ (всегда на экране) */
+        .menu-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
+            padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;
+            z-index: 100; font-size: 1rem;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .menu-btn:active { background: #2a2010; }
+
+        /* Кнопка НАЗАД (появляется только в локальном регионе) */
         .back-btn {
             position: absolute; top: 15px; left: 15px;
             background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
@@ -116,6 +128,9 @@
 </head>
 <body>
 
+    <!-- Кнопка Меню (всегда сверху) -->
+    <button class="menu-btn" onclick="window.location.href='menu.html'">☰ <span data-i18n="btn_menu">Меню</span></button>
+
     <!-- Верхняя панель ресурсов -->
     <div class="top-bar">
         <div class="resource">👥 <span class="resource-val" id="people">40</span></div>
@@ -127,7 +142,7 @@
 
     <div class="map-wrapper">
         
-        <!-- Кнопка Назад -->
+        <!-- Кнопка Назад (только для локальной карты) -->
         <button class="back-btn" id="backBtn" onclick="exitRegion()" data-i18n="btn_back">← Назад к карте</button>
 
         <!-- ГЛОБАЛЬНАЯ КАРТА -->
@@ -156,16 +171,19 @@
         // --- СЛОВАРИ ПЕРЕВОДОВ ---
         const translations = {
             ru: {
+                btn_menu: "Меню",
                 btn_back: "← Назад к карте",
                 alert_sec: "Вы выбрали сектор: ",
                 sectors: ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"]
             },
             en: {
+                btn_menu: "Menu",
                 btn_back: "← Back to map",
                 alert_sec: "You selected sector: ",
                 sectors: ["Forest", "Glade", "River", "Hills", "Ruins", "Village", "Mine", "Bridge", "Coast", "Camp"]
             },
             uk: {
+                btn_menu: "Меню",
                 btn_back: "← Назад до карти",
                 alert_sec: "Ви обрали сектор: ",
                 sectors: ["Ліс", "Поляна", "Річка", "Пагорби", "Руїни", "Село", "Шахта", "Міст", "Узбережжя", "Табір"]
@@ -192,7 +210,6 @@
             ore: 50000 
         };
 
-        // Прирост в час
         const production = {
             wood: 1000,
             stone: 1200,
@@ -200,7 +217,6 @@
             ore: 2000
         };
 
-        // ФУНКЦИЯ ДЛЯ СОКРАЩЕНИЯ ЧИСЕЛ (25к, 1.2м)
         function formatNumber(num) {
             num = Math.floor(num);
             if (num >= 1000000000) return (num / 1000000000).toFixed(1).replace('.0', '') + 'б';
@@ -217,7 +233,6 @@
             document.getElementById('ore').innerText = formatNumber(resources.ore);
         }
 
-        // Имитация прироста ресурсов в реальном времени (для теста)
         setInterval(() => {
             resources.wood += production.wood / 3600;
             resources.stone += production.stone / 3600;
@@ -225,7 +240,6 @@
             resources.ore += production.ore / 3600;
             updateUI();
         }, 1000);
-
 
         // --- ЛОГИКА ПЕРЕХОДОВ ---
         function enterRegion(id, nameRu, nameEn) {
@@ -278,7 +292,6 @@
                 cell.onclick = function() {
                     document.querySelectorAll('.local-cell').forEach(c => c.classList.remove('active'));
                     this.classList.add('active');
-                    // Показываем красивое окно через API Telegram
                     tg.showAlert(translations[currentLang].alert_sec + name);
                 };
                 cell.innerHTML = `<div class="cell-icon">${icons[index % icons.length]}</div><div class="cell-title">${name}</div>`;
