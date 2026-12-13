@@ -25,10 +25,11 @@
         .profile-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
         .profile-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
         
+        /* Аватарка з можливістю зміни */
         .avatar-frame-wrapper {
             position: relative; width: 120px; height: 120px; margin: 0 auto 15px auto; padding: 5px; border-radius: 50%;
             background: conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37); box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
-            display: flex; align-items: center; justify-content: center;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
         }
         .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid #0d1117; background-color: #1b2735; }
         .avatar-placeholder {
@@ -36,8 +37,15 @@
             background-color: #2a2010; color: #d4af37; font-size: 3rem; font-weight: bold;
             align-items: center; justify-content: center; border: 4px solid #0d1117;
         }
+        .change-ava-hint { position: absolute; bottom: -5px; background: #d4af37; color: #000; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
 
-        .player-name { font-size: 1.8rem; color: #fff; text-shadow: 0 2px 4px #000; margin-bottom: 2px; }
+        /* Поле для нікнейму */
+        .name-input {
+            background: transparent; border: none; border-bottom: 1px dashed #d4af37;
+            color: #fff; font-size: 1.8rem; text-align: center; width: 80%; margin-bottom: 5px;
+            font-family: 'Georgia', serif; outline: none;
+        }
+
         .player-title { font-size: 1rem; color: #d4af37; font-style: italic; margin-bottom: 10px; letter-spacing: 1px;}
         
         .alliance-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(212, 175, 55, 0.1); border: 1px solid #d4af37; padding: 6px 15px; border-radius: 20px; font-size: 0.9rem; color: #e0d8b0; margin-bottom: 20px; }
@@ -50,17 +58,39 @@
         .stat-value { font-size: 1.2rem; color: #ffdf73; font-weight: bold; }
         .stat-label { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 3px; letter-spacing: 0.5px;}
         
-        .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;}
+        /* Блок прив'язки ТГ */
+        .link-block {
+            background: rgba(0, 0, 0, 0.3); border: 1px solid #3a2e1a; border-radius: 8px;
+            padding: 15px; margin-top: 15px; text-align: left;
+        }
+        .link-block label { font-size: 0.8rem; color: #aaa; display: block; margin-bottom: 5px;}
+        .tg-input-row { display: flex; gap: 10px; }
+        .tg-input {
+            flex-grow: 1; background: #1b2735; border: 1px solid #555; color: #fff;
+            padding: 8px; border-radius: 6px; outline: none; font-size: 0.9rem;
+        }
+        .send-code-btn {
+            background: #d4af37; border: none; color: #000; padding: 8px 12px;
+            border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.8rem;
+        }
+
+        /* Блок вибору рамок */
+        .frames-block { margin-top: 15px; text-align: left; }
+        .frames-title { font-size: 0.9rem; color: #d4af37; margin-bottom: 10px; }
+        .frames-grid { display: flex; gap: 10px; justify-content: center; }
+        .frame-option {
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; color: #fff; font-weight: bold; text-shadow: 1px 1px 2px #000;
+        }
+        .frame-bronze { background: linear-gradient(45deg, #cd7f32, #8b4513); border: 2px solid #cd7f32; }
+        .frame-silver { background: linear-gradient(45deg, #c0c0c0, #808080); border: 2px solid #c0c0c0; }
+        .frame-gold { background: linear-gradient(45deg, #ffd700, #b8860b); border: 2px solid #ffd700; }
+        .frame-option.active { box-shadow: 0 0 15px #fff; transform: scale(1.1); }
+
+        .donate-block { background: linear-gradient(to right, rgba(212, 175, 55, 0.05), rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05)); border: 1px solid #8a6d1c; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 15px;}
         .donate-label { font-size: 0.9rem; color: #d4af37; display: flex; align-items: center; gap: 8px;}
         .donate-value { font-size: 1.2rem; color: #fff; font-weight: bold; }
-
-        .save-server-btn {
-            display: none;
-            width: 100%; padding: 12px; background: #2a2010; border: 1px solid #d4af37; color: #ffdf73;
-            border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;
-            font-size: 0.9rem;
-        }
-        .save-server-btn:active { background: #4a3a1c; transform: scale(0.98); }
     </style>
 </head>
 <body>
@@ -72,12 +102,14 @@
     </div>
 
     <div class="profile-card">
-        <div class="avatar-frame-wrapper" id="avatarFrame">
+        <div class="avatar-frame-wrapper" id="avatarFrame" onclick="document.getElementById('fileInput').click()">
             <img id="ava" class="avatar" style="display: none;">
             <div id="ava-placeholder" class="avatar-placeholder">?</div>
+            <div class="change-ava-hint">Змінити</div>
         </div>
-        
-        <div class="player-name" id="name">Загрузка...</div>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+
+        <input type="text" class="name-input" id="name" value="Лорд 1234" onchange="saveName()" maxlength="20">
         <div class="player-title" data-i18n="lord_title">Начинающий Лорд</div>
         
         <div class="alliance-badge">
@@ -94,14 +126,28 @@
 
         <div class="divider"></div>
 
+        <div class="link-block">
+            <label data-i18n="link_tg">Прив'язка Telegram для перенесення</label>
+            <div class="tg-input-row">
+                <input type="text" class="tg-input" id="tgUsername" placeholder="@username">
+                <button class="send-code-btn" onclick="sendLinkCode()" data-i18n="send_code">Отримати код</button>
+            </div>
+            <div id="linkStatus" style="font-size: 0.8rem; color: #4CAF50; margin-top: 5px; display: none;"></div>
+        </div>
+
+        <div class="frames-block">
+            <div class="frames-title" data-i18n="choose_frame">Оберіть рамку профілю:</div>
+            <div class="frames-grid">
+                <div class="frame-option frame-bronze" onclick="changeFrame('bronze')">Бронза</div>
+                <div class="frame-option frame-silver" onclick="changeFrame('silver')">Срібло</div>
+                <div class="frame-option frame-gold active" onclick="changeFrame('gold')">Золото</div>
+            </div>
+        </div>
+
         <div class="donate-block">
             <div class="donate-label">💎 <span data-i18n="donate_bought">Куплено доната:</span></div>
             <div class="donate-value">0</div>
         </div>
-
-        <button id="saveServerBtn" class="save-server-btn" onclick="saveProfileToServer()">
-            📤 <span data-i18n="save_to_server">Тест Сервера</span>
-        </button>
     </div>
 
     <script>
@@ -109,77 +155,84 @@
         tg.ready();
         tg.expand();
 
-        const user = tg.initDataUnsafe?.user;
+        // --- ЗАВАНТАЖЕННЯ ДАНИХ ---
+        window.onload = function() {
+            let savedName = localStorage.getItem('playerName') || "Лорд 1234";
+            document.getElementById('name').value = savedName;
 
-        // ЛОГІКА ВІДОБРАЖЕННЯ ІМЕНІ
-        let playerName = "";
-        let playerAvatar = "";
-
-        if (user && user.first_name) {
-            playerName = user.first_name + (user.last_name ? ' ' + user.last_name : '');
-            if (user.photo_url) playerAvatar = user.photo_url;
-        } else {
-            let savedName = localStorage.getItem('fallbackName');
-            if (!savedName) {
-                let randomId = Math.floor(1000 + Math.random() * 9000);
-                savedName = "Лорд " + randomId;
-                localStorage.setItem('fallbackName', savedName);
-            }
-            playerName = savedName;
-        }
-
-        document.getElementById('name').innerText = playerName;
-
-        if (playerAvatar) {
-            const avaImg = document.getElementById('ava');
-            avaImg.src = playerAvatar;
-            avaImg.style.display = 'block';
-            document.getElementById('ava-placeholder').style.display = 'none';
-        } else {
-            document.getElementById('ava-placeholder').innerText = playerName.charAt(0).toUpperCase();
-        }
-
-        // --- ЛОГІКА ТЕСТУ СЕРВЕРА ---
-        window.addEventListener('load', function() {
-            if (window.Telegram?.WebApp) {
-                document.getElementById('saveServerBtn').style.display = 'block';
-            }
-        });
-
-        function saveProfileToServer() {
-            if (!tg.initData) {
-                tg.showAlert('Помилка: Telegram не передав initData. Відкрийте гру через кнопку Open.');
-                return;
+            let savedAva = localStorage.getItem('playerAvatar');
+            if (savedAva) {
+                document.getElementById('ava').src = savedAva;
+                document.getElementById('ava').style.display = 'block';
+                document.getElementById('ava-placeholder').style.display = 'none';
             }
 
-            if (!window.Telegram?.WebApp?.Serverless?.call) {
-                tg.showAlert('Помилка: Serverless недоступний.');
-                return;
-            }
+            let savedFrame = localStorage.getItem('playerFrame') || 'gold';
+            changeFrame(savedFrame);
 
-            tg.showAlert('Відправка тестового запиту на сервер...');
-
-            // ВИКЛИКАЄМО ВАШ ТЕСТОВИЙ ЕНДПОІНТ 'Test'
-            window.Telegram.WebApp.Serverless.call('Test', {}, (error, result) => {
-                if (error) {
-                    tg.showAlert('Помилка сервера: ' + (error.message || JSON.stringify(error)));
-                } else {
-                    tg.showAlert('Успіх! Сервер відповів: ' + (result.message || 'OK'));
-                }
-            });
-        }
-
-        // --- ПЕРЕКЛАДИ ---
-        const translations = {
-            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", save_to_server: "Тест Сервера" },
-            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", save_to_server: "Test Server" },
-            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", save_to_server: "Тест Сервера" }
-        };
-
-        window.addEventListener('load', function() {
             let savedLang = localStorage.getItem('gameLang') || 'ru';
             applyLanguage(savedLang);
-        });
+        };
+
+        function saveName() {
+            let newName = document.getElementById('name').value.trim();
+            if (newName) localStorage.setItem('playerName', newName);
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageUrl = e.target.result;
+                    document.getElementById('ava').src = imageUrl;
+                    document.getElementById('ava').style.display = 'block';
+                    document.getElementById('ava-placeholder').style.display = 'none';
+                    localStorage.setItem('playerAvatar', imageUrl);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function changeFrame(frameType) {
+            const frameWrapper = document.getElementById('avatarFrame');
+            let bg = '';
+            
+            if (frameType === 'bronze') bg = 'conic-gradient(from 0deg, #cd7f32, #8b4513, #cd7f32)';
+            else if (frameType === 'silver') bg = 'conic-gradient(from 0deg, #c0c0c0, #808080, #c0c0c0)';
+            else bg = 'conic-gradient(from 0deg, #d4af37, #8a6d1c, #ffdf73, #d4af37)';
+
+            frameWrapper.style.background = bg;
+            localStorage.setItem('playerFrame', frameType);
+
+            document.querySelectorAll('.frame-option').forEach(el => el.classList.remove('active'));
+            const activeBtn = document.querySelector(`.frame-${frameType}`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        function sendLinkCode() {
+            let username = document.getElementById('tgUsername').value.trim();
+            if (!username || !username.startsWith('@')) {
+                tg.showAlert('Введіть юзернейм у форматі @username');
+                return;
+            }
+
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 9; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+
+            const statusDiv = document.getElementById('linkStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = `Код <b>${code}</b> відправлено боту. Введіть його в чаті з ботом для прив'язки!`;
+            
+            tg.showAlert(`Імітація: Код ${code} відправлено на ${username}.`);
+        }
+
+        const translations = {
+            ru: { back: "Назад", profile_title: "Профиль", lord_title: "Начинающий Лорд", alliance: "Альянс:", no_alliance: "Нет", victories: "Победы", defense: "Защита", level: "Уровень", donate_bought: "Куплено доната:", link_tg: "Привязка Telegram для переноса", send_code: "Получить код", choose_frame: "Выберите рамку профиля:" },
+            en: { back: "Back", profile_title: "Profile", lord_title: "Novice Lord", alliance: "Alliance:", no_alliance: "None", victories: "Victories", defense: "Defense", level: "Level", donate_bought: "Donate bought:", link_tg: "Link Telegram for transfer", send_code: "Get Code", choose_frame: "Choose profile frame:" },
+            uk: { back: "Назад", profile_title: "Профіль", lord_title: "Початківець Лорд", alliance: "Альянс:", no_alliance: "Немає", victories: "Перемоги", defense: "Захист", level: "Рівень", donate_bought: "Куплено донату:", link_tg: "Прив'язка Telegram для перенесення", send_code: "Отримати код", choose_frame: "Оберіть рамку профілю:" }
+        };
 
         function applyLanguage(lang) {
             document.querySelectorAll('[data-i18n]').forEach(element => {
