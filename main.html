@@ -131,11 +131,11 @@
         <div class="map-view" id="globalMap">
             <div class="map-container-inner">
                 <!-- Регіони -->
-                <div class="region-btn r-west" onclick="openServerModal('Західні Землі', 'Сервер #1 (Новачок)', true)"></div>
-                <div class="region-btn r-north" onclick="openServerModal('Північні Гори', 'Сервер #2 (Воїн)', true)"></div>
-                <div class="region-btn r-center" onclick="openServerModal('Центральний Замок', 'Сервер #3 (Лорд)', true)"></div>
-                <div class="region-btn r-east" onclick="openServerModal('Східні Землі', 'Сервер #4 (Імператор)', true)"></div>
-                <div class="region-btn r-south" onclick="openServerModal('Південні Ліси', 'Сервер #5 (Легенда)', true)"></div>
+                <div class="region-btn r-west" onclick="openServerModal('west')"></div>
+                <div class="region-btn r-north" onclick="openServerModal('north')"></div>
+                <div class="region-btn r-center" onclick="openServerModal('center')"></div>
+                <div class="region-btn r-east" onclick="openServerModal('east')"></div>
+                <div class="region-btn r-south" onclick="openServerModal('south')"></div>
             </div>
         </div>
     </div>
@@ -156,30 +156,48 @@
     </div>
 
     <script>
-        // Змінні для зберігання поточного вибору
-        let selectedRegion = "";
-        let selectedServer = "";
+        // Словники для перекладу назв регіонів та серверів
+        const regionTranslations = {
+            ru: {
+                west: { name: "Западные Земли", server: "Сервер #1 (Новичок)" },
+                north: { name: "Северные Горы", server: "Сервер #2 (Воин)" },
+                center: { name: "Центральный Замок", server: "Сервер #3 (Лорд)" },
+                east: { name: "Восточные Земли", server: "Сервер #4 (Император)" },
+                south: { name: "Южные Леса", server: "Сервер #5 (Легенда)" }
+            },
+            en: {
+                west: { name: "West Lands", server: "Server #1 (Novice)" },
+                north: { name: "North Mountains", server: "Server #2 (Warrior)" },
+                center: { name: "Central Castle", server: "Server #3 (Lord)" },
+                east: { name: "East Lands", server: "Server #4 (Emperor)" },
+                south: { name: "South Forests", server: "Server #5 (Legend)" }
+            },
+            uk: {
+                west: { name: "Західні Землі", server: "Сервер #1 (Новачок)" },
+                north: { name: "Північні Гори", server: "Сервер #2 (Воїн)" },
+                center: { name: "Центральний Замок", server: "Сервер #3 (Лорд)" },
+                east: { name: "Східні Землі", server: "Сервер #4 (Імператор)" },
+                south: { name: "Південні Ліси", server: "Сервер #5 (Легенда)" }
+            }
+        };
+
+        let currentLang = localStorage.getItem('gameLang') || 'ru';
+        let selectedRegionId = "";
 
         // Відкриття модального вікна
-        function openServerModal(regionName, serverName, isOnline) {
-            selectedRegion = regionName;
-            selectedServer = serverName;
+        function openServerModal(regionId) {
+            selectedRegionId = regionId;
+            const regionData = regionTranslations[currentLang][regionId];
 
-            document.getElementById('modalRegionName').innerText = regionName;
-            document.getElementById('modalServerName').innerText = serverName;
+            document.getElementById('modalRegionName').innerText = regionData.name;
+            document.getElementById('modalServerName').innerText = regionData.server;
             
+            // Статус завжди онлайн для прикладу
             const statusEl = document.getElementById('modalServerStatus');
-            if (isOnline) {
-                statusEl.innerText = "🟢 Онлайн";
-                statusEl.style.color = "#4CAF50";
-                statusEl.style.borderColor = "#4CAF50";
-                statusEl.style.background = "rgba(76, 175, 80, 0.2)";
-            } else {
-                statusEl.innerText = "🔴 Офлайн";
-                statusEl.style.color = "#f44336";
-                statusEl.style.borderColor = "#f44336";
-                statusEl.style.background = "rgba(244, 67, 54, 0.2)";
-            }
+            statusEl.innerText = currentLang === 'en' ? "🟢 Online" : "🟢 Онлайн";
+            statusEl.style.color = "#4CAF50";
+            statusEl.style.borderColor = "#4CAF50";
+            statusEl.style.background = "rgba(76, 175, 80, 0.2)";
 
             document.getElementById('serverModal').style.display = 'flex';
         }
@@ -191,32 +209,40 @@
 
         // Вхід на сервер
         function enterServer() {
-            // Зберігаємо вибір у пам'ять телефону
-            localStorage.setItem('currentServer', selectedServer);
-            localStorage.setItem('currentRegion', selectedRegion);
+            const regionData = regionTranslations[currentLang][selectedRegionId];
             
-            // Закриваємо вікно і показуємо повідомлення
+            localStorage.setItem('currentServer', regionData.server);
+            localStorage.setItem('currentRegion', selectedRegionId);
+            
             closeServerModal();
             
-            // Використовуємо нативне вікно Telegram для красивого повідомлення
             if (window.Telegram?.WebApp) {
-                tg.showAlert(`Ви успішно увійшли на ${selectedServer}!\n\nЛаскаво просимо до гри, Лорде!`);
+                tg.showAlert(`${currentLang === 'en' ? 'Welcome to' : 'Ласкаво просимо на'} ${regionData.server}!`);
             } else {
-                alert(`Ви увійшли на ${selectedServer}!`);
+                alert(`Ви увійшли на ${regionData.server}!`);
             }
             
-            // Тут в майбутньому буде перехід на екран самої гри
+            // Тут в майбутньому буде перехід на екран гри
             // window.location.href = 'game.html'; 
         }
 
-        // Ініціалізація
+        // Переклади для кнопок модального вікна
+        const translations = {
+            ru: { enter_server: "Войти на сервер", cancel: "Отмена" },
+            en: { enter_server: "Enter Server", cancel: "Cancel" },
+            uk: { enter_server: "Увійти на сервер", cancel: "Скасувати" }
+        };
+
+        // Застосування мови при завантаженні
         window.onload = function() {
-            // Перевіряємо, чи вже обрано сервер
-            let savedServer = localStorage.getItem('currentServer');
-            if (savedServer) {
-                // Якщо сервер вже обрано, можемо показати це в консолі (або додати кнопку "Продовжити")
-                console.log("Гравець вже на сервері:", savedServer);
-            }
+            currentLang = localStorage.getItem('gameLang') || 'ru';
+            
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    element.innerText = translations[currentLang][key];
+                }
+            });
         };
     </script>
 </body>
