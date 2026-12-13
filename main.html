@@ -112,11 +112,6 @@
             padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold;
             cursor: pointer;
         }
-
-        /* Классы для анимации */
-        .zoom-in { transform: scale(2) !important; opacity: 0 !important; pointer-events: none; }
-        .show-local { transform: scale(1) !important; opacity: 1 !important; pointer-events: all !important; z-index: 10 !important; }
-        .hide-global { display: none !important; }
     </style>
 </head>
 <body>
@@ -166,19 +161,22 @@
                 btn_back: "← Назад к карте",
                 btn_collect: "Собирать",
                 btn_upgrade: "Улучшить",
-                alert_sec: "Вы выбрали сектор: "
+                alert_sec: "Вы выбрали сектор: ",
+                sectors: ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"]
             },
             en: {
                 btn_back: "← Back to map",
                 btn_collect: "Collect",
                 btn_upgrade: "Upgrade",
-                alert_sec: "You selected sector: "
+                alert_sec: "You selected sector: ",
+                sectors: ["Forest", "Glade", "River", "Hills", "Ruins", "Village", "Mine", "Bridge", "Coast", "Camp"]
             },
             uk: {
                 btn_back: "← Назад до карти",
                 btn_collect: "Збирати",
                 btn_upgrade: "Покращити",
-                alert_sec: "Ви обрали сектор: "
+                alert_sec: "Ви обрали сектор: ",
+                sectors: ["Ліс", "Поляна", "Річка", "Пагорби", "Руїни", "Село", "Шахта", "Міст", "Узбережжя", "Табір"]
             }
         };
 
@@ -192,11 +190,6 @@
                     element.innerText = translations[lang][key];
                 }
             });
-            // Обновляем заголовок региона (если он открыт)
-            const currentTitle = document.getElementById('localTitle').innerText;
-            if (currentTitle && document.getElementById('localMap').classList.contains('show-local')) {
-                // (Логика обновления названия региона при смене языка, если нужно)
-            }
         }
 
         // --- ЛОГИКА РЕСУРСОВ ---
@@ -215,32 +208,34 @@
         }
 
         // --- ЛОГИКА ПЕРЕХОДОВ ---
-        let activeRegionData = null; // Храним данные о текущем регионе
-
         function enterRegion(id, nameRu, nameEn) {
-            activeRegionData = { id, nameRu, nameEn };
-            
             const globalMap = document.getElementById('globalMap');
             const localMap = document.getElementById('localMap');
             const localTitle = document.getElementById('localTitle');
             const backBtn = document.getElementById('backBtn');
 
             // Анимация зума
-            globalMap.classList.add('zoom-in');
+            globalMap.style.transform = 'scale(2)';
+            globalMap.style.opacity = '0';
             
             setTimeout(() => {
                 // Устанавливаем название в зависимости от языка
                 if (currentLang === 'en') localTitle.innerText = nameEn;
-                else if (currentLang === 'uk') localTitle.innerText = nameRu; // Заглушка, можно добавить укр. названия
-                else localTitle.innerText = nameRu;
+                else localTitle.innerText = nameRu; 
 
                 generateLocalGrid(id);
 
                 // Скрываем глобальную и показываем локальную
-                globalMap.classList.add('hide-global');
-                localMap.classList.add('show-local');
+                globalMap.style.display = 'none';
+                localMap.style.display = 'flex';
+                
+                setTimeout(() => {
+                    localMap.style.transform = 'scale(1)';
+                    localMap.style.opacity = '1';
+                }, 50);
+                
                 backBtn.style.display = 'block';
-            }, 500);
+            }, 400);
         }
 
         function exitRegion() {
@@ -248,21 +243,29 @@
             const localMap = document.getElementById('localMap');
             const backBtn = document.getElementById('backBtn');
 
-            // Скрываем локальную, возвращаем глобальную
-            localMap.classList.remove('show-local');
-            globalMap.classList.remove('hide-global');
-            globalMap.classList.remove('zoom-in');
-            backBtn.style.display = 'none';
+            localMap.style.transform = 'scale(0.8)';
+            localMap.style.opacity = '0';
+            
+            setTimeout(() => {
+                localMap.style.display = 'none';
+                globalMap.style.display = 'flex';
+                globalMap.style.transform = 'scale(1)';
+                globalMap.style.opacity = '1';
+                backBtn.style.display = 'none';
+            }, 300);
         }
 
         // --- ЛОКАЛЬНАЯ СЕТКА СЕКТОРОВ ---
-        const sectorNames = ["Лес", "Поляна", "Река", "Холмы", "Руины", "Деревня", "Шахта", "Мост", "Побережье", "Лагерь"];
         function generateLocalGrid(regionId) {
             const grid = document.getElementById('localGrid');
             grid.innerHTML = '';
             
-            // Перемешиваем и берем 10
-            let shuffledNames = [...sectorNames].sort(() => 0.5 - Math.random()).slice(0, 10);
+            // Берем названия из словаря текущего языка
+            let currentSectors = [...translations[currentLang].sectors];
+            
+            // Перемешиваем
+            let shuffledNames = currentSectors.sort(() => 0.5 - Math.random());
+            
             const icons = ["🌲", "⛰️", "🏞️", "🏕️", "🏰", "⚒️", "🌉", "🏖️", "⛺", "💎"];
 
             shuffledNames.forEach((name, index) => {
