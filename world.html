@@ -6,147 +6,42 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>StateCraft - Карта Світу</title>
     <style>
+        /* Стилі залишаються такими ж, як були */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Georgia', serif; user-select: none; }
-        body {
-            background-color: #050810;
-            color: #e0d8b0; height: 100vh; width: 100vw;
-            overflow: hidden; position: relative;
-        }
-
-        /* Панель ресурсів */
-        .top-bar {
-            position: absolute; top: 0; left: 0; width: 100%; z-index: 100;
-            background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px;
-            display: flex; justify-content: space-around; align-items: center;
-            border-bottom: 1px solid #d4af37; font-size: 0.8rem;
-        }
+        body { background-color: #050810; color: #e0d8b0; height: 100vh; width: 100vw; overflow: hidden; position: relative; }
+        .top-bar { position: absolute; top: 0; left: 0; width: 100%; z-index: 100; background-color: rgba(0, 0, 0, 0.85); padding: 8px 5px; display: flex; justify-content: space-around; align-items: center; border-bottom: 1px solid #d4af37; font-size: 0.8rem; }
         .resource-block { display: flex; flex-direction: column; align-items: center; }
         .resource { display: flex; align-items: center; gap: 3px; color: #d4af37; font-weight: bold; white-space: nowrap; }
         .resource-val { color: #fff; }
-
-        /* Кнопки навігації */
-        .nav-btn {
-            position: absolute; top: 50px; left: 15px; z-index: 100;
-            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
-            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;
-        }
-        .menu-btn {
-            position: absolute; bottom: 20px; right: 20px; z-index: 100; width: 50px; height: 50px; border-radius: 50%;
-            background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37;
-            cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3);
-        }
-
-        /* --- ІГРОВИЙ СВІТ --- */
-        .world-container {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            overflow: hidden; cursor: grab;
-        }
+        .nav-btn { position: absolute; top: 50px; left: 15px; z-index: 100; background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .menu-btn { position: absolute; bottom: 20px; right: 20px; z-index: 100; width: 50px; height: 50px; border-radius: 50%; background: rgba(0,0,0,0.85); border: 2px solid #d4af37; color: #d4af37; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 15px rgba(212, 175, 55, 0.3); }
+        .world-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; cursor: grab; }
         .world-container:active { cursor: grabbing; }
-
-        /* Велике полотно (карта світу) */
-        .world-map {
-            position: absolute;
-            width: 2500px; 
-            height: 2500px; 
-            /* Темно-зелена земля з текстурою */
-            background-color: #141c14; 
-            background-image: 
-                radial-gradient(circle at 20% 30%, rgba(76, 175, 80, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 70%, rgba(76, 175, 80, 0.1) 0%, transparent 50%),
-                url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="1.5" fill="%232a3b2a" opacity="0.4"/></svg>');
-            transform: translate(-750px, -750px) scale(1); 
-            transition: transform 0.1s ease-out;
-        }
-
-        /* --- СТИЛІ ДЛЯ ЗАМКІВ ГРАВЦІВ --- */
-        .player-base {
-            position: absolute;
-            display: flex; flex-direction: column; align-items: center;
-            cursor: pointer; transition: transform 0.1s;
-        }
+        .world-map { position: absolute; width: 2500px; height: 2500px; background-color: #141c14; background-image: radial-gradient(circle at 20% 30%, rgba(76, 175, 80, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(76, 175, 80, 0.1) 0%, transparent 50%), url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="1.5" fill="%232a3b2a" opacity="0.4"/></svg>'); transform: translate(-750px, -750px) scale(1); transition: transform 0.1s ease-out; }
+        .player-base { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.1s; }
         .player-base:active { transform: scale(0.95); }
-
-        /* Картинка замку */
-        .base-img {
-            width: 300px; 
-            height: auto;
-            mix-blend-mode: multiply; /* Робимо білий фон прозорим */
-            filter: drop-shadow(0 15px 15px rgba(0,0,0,0.9)); 
-        }
-        
-        /* Табличка з ніком гравця */
-        .player-name-tag {
-            margin-top: -20px;
-            background: rgba(0,0,0,0.85);
-            border: 1px solid #d4af37;
-            color: #ffdf73;
-            padding: 5px 15px;
-            border-radius: 15px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            text-shadow: 0 2px 4px #000;
-            white-space: nowrap;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        }
-
-        /* --- КООРДИНАТИ ЗАМКІВ --- */
-        /* Ваш замок (Центр) */
+        .base-img { width: 300px; height: auto; mix-blend-mode: multiply; filter: drop-shadow(0 15px 15px rgba(0,0,0,0.9)); }
+        .player-name-tag { margin-top: -20px; background: rgba(0,0,0,0.85); border: 1px solid #d4af37; color: #ffdf73; padding: 5px 15px; border-radius: 15px; font-weight: bold; font-size: 0.9rem; text-shadow: 0 2px 4px #000; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
         #my-base { left: 1100px; top: 1100px; }
-        
-        /* Замок сусіда (Віддалений) */
         #enemy-base { left: 400px; top: 400px; }
-
-        /* --- СТИЛІ ДЛЯ РЕСУРСНИХ БУДІВЕЛЬ --- */
-        .resource-node {
-            position: absolute;
-            width: 100px; height: 100px;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
+        #friend-base { left: 1800px; top: 1800px; }
+        .resource-node { position: absolute; width: 100px; height: 100px; cursor: pointer; transition: transform 0.1s; }
         .resource-node:active { transform: scale(0.9); }
-        .resource-img { 
-            width: 100%; height: auto; 
-            mix-blend-mode: multiply; 
-            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.7));
-        }
-
-        /* Розташування ресурсів навколо вашого замку */
+        .resource-img { width: 100%; height: auto; mix-blend-mode: multiply; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.7)); }
         #res-mine { left: 800px; top: 800px; }
         #res-sawmill { left: 1400px; top: 800px; }
         #res-farm { left: 800px; top: 1400px; }
         #res-barracks { left: 1400px; top: 1400px; }
-
-        /* Модальне вікно */
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center;
-        }
-        .modal-content {
-            background: linear-gradient(145deg, #1b2735, #0d1117); border: 2px solid #d4af37;
-            border-radius: 12px; padding: 25px; width: 85%; max-width: 350px; text-align: center;
-        }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center; }
+        .modal-content { background: linear-gradient(145deg, #1b2735, #0d1117); border: 2px solid #d4af37; border-radius: 12px; padding: 25px; width: 85%; max-width: 350px; text-align: center; }
         .modal-content h3 { color: #d4af37; margin-bottom: 15px; }
         .modal-content p { color: #ccc; margin-bottom: 20px; font-size: 0.9rem; }
-        .close-btn {
-            width: 100%; padding: 10px; background: #d4af37; color: #000;
-            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
-        }
-
-        /* Кнопка Зуму (для тесту) */
-        .zoom-controls {
-            position: absolute; bottom: 20px; left: 20px; z-index: 100; display: flex; flex-direction: column; gap: 10px;
-        }
-        .zoom-btn {
-            width: 40px; height: 40px; border-radius: 50%;
-            background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37;
-            font-size: 1.5rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
+        .close-btn { width: 100%; padding: 10px; background: #d4af37; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .zoom-controls { position: absolute; bottom: 20px; left: 20px; z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+        .zoom-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.8); border: 1px solid #d4af37; color: #d4af37; font-size: 1.5rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     </style>
 </head>
 <body>
-
-    <!-- Панель ресурсів -->
     <div class="top-bar">
         <div class="resource-block"><div class="resource">👥 <span class="resource-val">40</span></div></div>
         <div class="resource-block"><div class="resource">🪨 <span class="resource-val">25к</span></div></div>
@@ -155,43 +50,29 @@
         <div class="resource-block"><div class="resource">⛏️ <span class="resource-val">50к</span></div></div>
     </div>
 
-    <!-- Кнопка повернення до вибору серверів -->
     <button class="nav-btn" onclick="window.location.href='main.html'">← Сервери</button>
 
-    <!-- Ігровий світ -->
     <div class="world-container" id="worldContainer">
         <div class="world-map" id="worldMap">
-            
-            <!-- ВАШ ЗАМОК -->
             <div class="player-base" id="my-base" onclick="window.location.href='game.html'">
                 <img src="castle.png" alt="My Castle" class="base-img">
-                <div class="player-name-tag">Ваш Замок</div>
+                <div class="player-name-tag" id="my-name-tag">Ваш Замок</div>
             </div>
-
-            <!-- ЗАМОК СУСІДА (Тестовий) -->
-            <div class="player-base" id="enemy-base" onclick="showBuildingInfo('Замок Ворога', 'Це тестовий замок іншого гравця. Ви можете напасти на нього.')">
+            <div class="player-base" id="enemy-base" onclick="showBuildingInfo('Замок Ворога', 'Це тестовий замок.')">
                 <img src="castle.png" alt="Enemy Castle" class="base-img" style="filter: hue-rotate(90deg) drop-shadow(0 15px 15px rgba(0,0,0,0.9));">
-                <div class="player-name-tag">Ворог</div>
+                <div class="player-name-tag">Ворог (Тест)</div>
             </div>
-
-            <!-- РЕСУРСНІ БУДІВЛІ (Навколо вашого замку) -->
-            <div class="resource-node" id="res-mine" onclick="showBuildingInfo('Шахта', 'Добуває камінь та руду.')">
-                <img src="mine.png" alt="Mine" class="resource-img">
+            <div class="player-base" id="friend-base" onclick="showBuildingInfo('Замок Друга', 'Це тестовий замок.')">
+                <img src="castle.png" alt="Friend Castle" class="base-img" style="filter: hue-rotate(180deg) drop-shadow(0 15px 15px rgba(0,0,0,0.9));">
+                <div class="player-name-tag">Друг (Тест)</div>
             </div>
-            <div class="resource-node" id="res-sawmill" onclick="showBuildingInfo('Лісопилка', 'Забезпечує деревину.')">
-                <img src="sawmill.png" alt="Sawmill" class="resource-img">
-            </div>
-            <div class="resource-node" id="res-farm" onclick="showBuildingInfo('Ферма', 'Виробляє їжу.')">
-                <img src="farm.png" alt="Farm" class="resource-img">
-            </div>
-            <div class="resource-node" id="res-barracks" onclick="showBuildingInfo('Казарма', 'Тренування військ.')">
-                <img src="barracks.png" alt="Barracks" class="resource-img">
-            </div>
-
+            <div class="resource-node" id="res-mine" onclick="showBuildingInfo('Шахта', 'Добуває камінь.')"><img src="mine.png" alt="Mine" class="resource-img"></div>
+            <div class="resource-node" id="res-sawmill" onclick="showBuildingInfo('Лісопилка', 'Забезпечує деревину.')"><img src="sawmill.png" alt="Sawmill" class="resource-img"></div>
+            <div class="resource-node" id="res-farm" onclick="showBuildingInfo('Ферма', 'Виробляє їжу.')"><img src="farm.png" alt="Farm" class="resource-img"></div>
+            <div class="resource-node" id="res-barracks" onclick="showBuildingInfo('Казарма', 'Тренування військ.')"><img src="barracks.png" alt="Barracks" class="resource-img"></div>
         </div>
     </div>
 
-    <!-- Кнопки зуму -->
     <div class="zoom-controls">
         <button class="zoom-btn" onclick="zoomIn()">+</button>
         <button class="zoom-btn" onclick="zoomOut()">-</button>
@@ -199,7 +80,6 @@
 
     <button class="menu-btn" onclick="window.location.href='menu.html'">☰</button>
 
-    <!-- Модальне вікно -->
     <div class="modal-overlay" id="infoModal">
         <div class="modal-content">
             <h3 id="modalTitle">Об'єкт</h3>
@@ -209,9 +89,11 @@
     </div>
 
     <script>
-        // --- МЕХАНІКА СВАЙПУ ТА ЗУМУ ---
         const worldMap = document.getElementById('worldMap');
         const worldContainer = document.getElementById('worldContainer');
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
         
         let isDragging = false;
         let startX, startY;
@@ -219,85 +101,71 @@
         let currentY = -750;
         let currentScale = 1; 
 
-        worldContainer.addEventListener('mousedown', startDrag);
-        worldContainer.addEventListener('touchstart', startDrag);
-
-        function startDrag(e) {
-            isDragging = true;
-            startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+        // --- ОТРИМАННЯ ПОЗИЦІЇ З СЕРВЕРА ---
+        async function fetchMyPosition() {
+            if (window.Telegram?.WebApp?.Serverless?.call) {
+                window.Telegram.WebApp.Serverless.call('getPosition', {}, (err, res) => {
+                    if (err) {
+                        console.error("Помилка отримання позиції:", err);
+                        return;
+                    }
+                    if (res && res.success) {
+                        // Ставимо ваш замок на отримані координати
+                        const myBase = document.getElementById('my-base');
+                        myBase.style.left = res.x + 'px';
+                        myBase.style.top = res.y + 'px';
+                        
+                        // Центруємо камеру на вашому замку
+                        currentX = -(res.x - window.innerWidth / 2);
+                        currentY = -(res.y - window.innerHeight / 2);
+                        applyTransform();
+                    }
+                });
+            }
         }
 
+        // Викликаємо функцію при завантаженні
+        window.onload = function() {
+            let playerName = localStorage.getItem('playerName') || "Лорд 1234";
+            document.getElementById('my-name-tag').innerText = playerName;
+            
+            fetchMyPosition();
+        };
+
+        // --- МЕХАНІКА СВАЙПУ ТА ЗУМУ (без змін) ---
+        worldContainer.addEventListener('mousedown', startDrag);
+        worldContainer.addEventListener('touchstart', startDrag);
+        function startDrag(e) { isDragging = true; startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX; startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY; }
         worldContainer.addEventListener('mousemove', drag);
         worldContainer.addEventListener('touchmove', drag);
-
         function drag(e) {
             if (!isDragging) return;
             e.preventDefault(); 
-
             let clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
             let clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-
-            let dx = clientX - startX;
-            let dy = clientY - startY;
-
-            currentX += dx;
-            currentY += dy;
-
-            const maxX = 0;
-            const minX = -(2500 * currentScale - window.innerWidth);
-            const maxY = 0;
-            const minY = -(2500 * currentScale - window.innerHeight);
-
-            if (currentX > maxX) currentX = maxX;
-            if (currentX < minX) currentX = minX;
-            if (currentY > maxY) currentY = maxY;
-            if (currentY < minY) currentY = minY;
-
-            applyTransform();
-
-            startX = clientX;
-            startY = clientY;
+            let dx = clientX - startX; let dy = clientY - startY;
+            currentX += dx; currentY += dy;
+            const maxX = 0; const minX = -(2500 * currentScale - window.innerWidth);
+            const maxY = 0; const minY = -(2500 * currentScale - window.innerHeight);
+            if (currentX > maxX) currentX = maxX; if (currentX < minX) currentX = minX;
+            if (currentY > maxY) currentY = maxY; if (currentY < minY) currentY = minY;
+            applyTransform(); startX = clientX; startY = clientY;
         }
-
         worldContainer.addEventListener('mouseup', stopDrag);
         worldContainer.addEventListener('mouseleave', stopDrag);
         worldContainer.addEventListener('touchend', stopDrag);
+        function stopDrag() { isDragging = false; }
+        function applyTransform() { worldMap.style.transform = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`; }
+        function zoomIn() { if (currentScale < 2) { currentScale += 0.2; applyTransform(); } }
+        function zoomOut() { if (currentScale > 0.5) { currentScale -= 0.2; applyTransform(); } }
 
-        function stopDrag() {
-            isDragging = false;
-        }
-
-        function applyTransform() {
-            worldMap.style.transform = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`;
-        }
-
-        function zoomIn() {
-            if (currentScale < 2) {
-                currentScale += 0.2;
-                applyTransform();
-            }
-        }
-
-        function zoomOut() {
-            if (currentScale > 0.5) {
-                currentScale -= 0.2;
-                applyTransform();
-            }
-        }
-
-        // --- ЛОГІКА БУДІВЕЛЬ ---
         function showBuildingInfo(name, desc) {
             if (isDragging) return; 
-            
             document.getElementById('modalTitle').innerText = name;
             document.getElementById('modalDesc').innerText = desc;
             document.getElementById('infoModal').style.display = 'flex';
         }
-
-        function closeModal() {
-            document.getElementById('infoModal').style.display = 'none';
-        }
+        function closeModal() { document.getElementById('infoModal').style.display = 'none'; }
     </script>
 </body>
-          </html>
+</html>
